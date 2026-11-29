@@ -68,3 +68,20 @@ Mutagen ablation (test fitness of each run's champion, 3 runs each):
 - **none**: 0.860 ± 0.023 sd (runs: 0.8618, 0.8353, 0.8821; kicks: 0, 0, 0)
 - **satiation**: 0.823 ± 0.085 sd (runs: 0.8618, 0.725, 0.8821; kicks: 0, 1, 0)
 - **starvation**: 0.808 ± 0.103 sd (runs: 0.8752, 0.8589, 0.6891; kicks: 1, 1, 2)
+
+## Caretaker
+
+| colony | fitness | uptime | supply |
+|---|---|---|---|
+| evolved | 0.764 ± 0.021 | 0.629 ± 0.040 | 0.900 ± 0.004 |
+| hand-designed | 0.625 ± 0.017 | 0.332 ± 0.032 | 0.919 ± 0.004 |
+| tip-led (hand) | 0.707 ± 0.020 | 0.497 ± 0.037 | 0.917 ± 0.003 |
+| untrained | 0.090 ± 0.005 | 0.055 ± 0.003 | 0.126 ± 0.007 |
+
+Gain over hand design: 8.2%. The champion was picked on separate validation worlds. It beat the best hand design (tip-led (hand)) on 98% of test worlds. 9 of 9 independent evolution runs beat the hand design.
+
+Mutagen ablation (test fitness of each run's champion, 3 runs each):
+
+- **none**: 0.759 ± 0.012 sd (runs: 0.7444, 0.7636, 0.7675; kicks: 0, 0, 0)
+- **satiation**: 0.759 ± 0.012 sd (runs: 0.7444, 0.7636, 0.7675; kicks: 0, 0, 0)
+- **starvation**: 0.751 ± 0.012 sd (runs: 0.7462, 0.7417, 0.7644; kicks: 1, 1, 1)
