@@ -122,7 +122,7 @@ function run(raw, seed) {
 }
 
 const base = { w1: 1, w2: 1.41, kappa: 0.18, eps: 0.4, salt: 0.3, spacing: 0.6 };
-const handValues = { ...base, c_tgt: 0.5, c_parent: 1, spacing: 0.8, c_sep: 1, c_fwd: 0.3, d_home: 3, d_sep: 0.5 }; // knobs grid-tuned with scripts/tune.mjs
+const handValues = { ...base, c_tgt: 0.5, c_parent: 1, spacing: 0.8, c_sep: 1, c_fwd: 0.3, d_home: 3, d_sep: 0.5 }; // knobs grid-tuned with experiments/tune.mjs
 // a second hand design written AFTER seeing what evolution found: only the
 // chain's tip advances, everyone else holds station (also grid-tuned)
 export const tipValues = { ...base, c_tipTgt: 4, c_parent: 0, spacing: 0.3, c_sep: 1, c_fwd: -1, d_home: 3, d_parent: 1, d_sep: 0.5 };

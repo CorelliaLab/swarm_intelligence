@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>stage</title>
+<!-- Recording stage for the video, teaser and snapshot figures. It runs the
+     demos' own modules (site/js) and is driven by experiments/record.mjs. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b0b14; color: #ecebe6; font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif; overflow: hidden; }
+  #root { width: 1280px; height: 720px; position: relative; }
+  .card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 60px; }
+  .card h1 { font-size: 46px; font-weight: 600; letter-spacing: .01em; }
+  .card h2 { font-size: 22px; font-weight: 400; color: #a9a8a2; max-width: 900px; line-height: 1.4; }
+  .card .small { font-size: 16px; color: #8d8da0; margin-top: 18px; line-height: 1.6; }
+  .card .num { font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: #ffd080; }
+  .cap { position: absolute; left: 40px; right: 40px; top: 22px; }
+  .cap .num { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #ffd080; }
+  .cap h3 { font-size: 26px; font-weight: 600; margin-top: 4px; }
+  .cap p { font-size: 16px; color: #a9a8a2; margin-top: 4px; }
+  .pair { position: absolute; left: 40px; right: 40px; top: 140px; bottom: 26px; display: grid; gap: 22px; }
+  .pane { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .pane .lab { display: flex; justify-content: space-between; font-size: 15px; }
+  .pane .lab b { font-weight: 600; }
+  .pane .st { font: 13px 'Courier New', monospace; color: #a9a8a2; display: flex; gap: 16px; }
+  canvas { width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: #06060e; display: block; }
+  .grid { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px; background: #0b0b14; }
+  .grid .pane .lab { font-size: 17px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+const root = document.getElementById('root');
+const apps = {}, data = {};
+async function getApp(id) {
+  if (!apps[id]) {
+    apps[id] = (await import(`../site/js/apps/${id}.js`)).default;
+    data[id] = await (await fetch(`../site/data/${id}.json`)).json();
+  }
+  return apps[id];
+}
+let panes = [];
+// colonies: [{app, who: 'evolved' | <baseline name>, label, color, seed}]
+window.scene = async ({ num = '', title = '', sub = '', colonies, layout = 'pair', w = 1280, h = 720 }) => {
+  root.style.width = w + 'px'; root.style.height = h + 'px';
+  root.innerHTML = layout === 'grid' ? '<div class="grid"></div>' : (title ? `<div class="cap"><div class="num">${num}</div><h3>${title}</h3><p>${sub}</p></div>` : '') + `<div class="pair" style="top:${title ? 140 : 14}px"></div>`;
+  const host = root.querySelector(layout === 'grid' ? '.grid' : '.pair');
+  host.style.gridTemplateColumns = layout === 'grid' ? '1fr 1fr' : `repeat(${colonies.length}, 1fr)`;
+  panes = [];
+  for (const c of colonies) {
+    const app = await getApp(c.app);
+    const raw = c.who === 'evolved' ? Float64Array.from(data[c.app].champion) : app.baselines[c.who];
+    const el = document.createElement('div'); el.className = 'pane';
+    el.innerHTML = `<div class="lab"><b style="color:${c.color || '#ecebe6'}">${c.label}</b><span style="color:#8d8da0">${c.note || ''}</span></div><canvas></canvas><div class="st"></div>`;
+    host.appendChild(el);
+    panes.push({ app, S: app.create(raw, c.seed), cv: el.querySelector('canvas'), st: el.querySelector('.st'), showStats: c.stats !== false });
+  }
+  // size canvases to the space available while keeping the world's aspect ratio
+  for (const p of panes) {
+    const box = p.cv.parentElement.getBoundingClientRect();
+    const avail = layout === 'grid' ? (h - 28) / 2 - 60 : h - (root.querySelector('.cap') ? 140 : 14) - 26 - 60;
+    let cw = box.width, ch = (cw * p.app.H) / p.app.W;
+    if (ch > avail) { ch = avail; cw = (ch * p.app.W) / p.app.H; }
+    p.cv.style.width = cw + 'px'; p.cv.style.height = ch + 'px';
+    p.cv.width = Math.round(cw * 2); p.cv.height = Math.round(ch * 2);
+  }
+  window.render();
+};
+window.card = ({ num = '', title, sub = '', small = '' }) => {
+  root.innerHTML = `<div class="card">${num ? `<div class="num">${num}</div>` : ''}<h1>${title}</h1><h2>${sub}</h2><div class="small">${small}</div></div>`;
+};
+window.stepPane = (i, k) => { const p = panes[i]; for (let j = 0; j < k; j++) if (!p.S.done) p.S.step(); };
+// step pane i (or all panes, i = -1) until cond(S, allStates) holds
+window.stepUntil = (i, cond, max = 5000) => {
+  const ps = i < 0 ? panes : [panes[i]];
+  for (let n = 0; n < max; n++) {
+    for (const p of ps) if (!p.S.done) p.S.step();
+    if (cond(ps[0].S, panes.map((p) => p.S)) || ps[0].S.done) return n;
+  }
+};
+window.step = (k = 1) => { for (const p of panes) for (let i = 0; i < k; i++) if (!p.S.done) p.S.step(); };
+window.render = () => {
+  for (const p of panes) {
+    const ctx = p.cv.getContext('2d'), px = p.cv.width / p.app.W;
+    ctx.clearRect(0, 0, p.cv.width, p.cv.height);
+    p.app.draw(ctx, p.S, px);
+    p.st.innerHTML = p.showStats ? p.app.score(p.S).map(([k, v]) => `<span>${k} <b style="color:#ecebe6;font-weight:400">${v}</b></span>`).join('') : '';
+  }
+};
+window.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+[
+ {
+  "slug": "1-ansible-relay-chain",
+  "start": 4.5,
+  "end": 19.5
+ },
+ {
+  "slug": "2-protect-the-president",
+  "start": 21,
+  "end": 33
+ },
+ {
+  "slug": "3-search-and-rescue",
+  "start": 34.5,
+  "end": 46.5
+ },
+ {
+  "slug": "4-caretaker",
+  "start": 48,
+  "end": 61
+ }
+]

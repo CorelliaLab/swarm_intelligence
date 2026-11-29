@@ -11,7 +11,7 @@ let summary = {}; try { summary = JSON.parse(readFileSync('site/data/summary.jso
 const md = [];
 for (const name of apps) {
   const app = (await import(`../site/js/apps/${name}.js`)).default;
-  const runs = readdirSync('runs').filter((f) => f.startsWith(name + '-')).map((f) => JSON.parse(readFileSync('runs/' + f)));
+  const runs = readdirSync('experiments/runs').filter((f) => f.startsWith(name + '-')).map((f) => JSON.parse(readFileSync('experiments/runs/' + f)));
   if (!runs.length) continue;
   // champion chosen on validation worlds, never on the test worlds
   let champ = null, cv = -Infinity;

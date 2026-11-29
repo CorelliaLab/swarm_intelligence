@@ -1,121 +1,198 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hive, bees &amp; focus</title>
-<link rel="stylesheet" href="css/style.css">
+<title>Hive: A Nest That Evolves Its Swarm Into New Jobs</title>
+<meta name="description" content="A perspective on a swarm whose hive evolves its bees: five simulated applications, from a self-organizing radio relay into a mine to protecting a moving VIP, each beating a tuned hand design.">
+<meta property="og:title" content="Hive: A Nest That Evolves Its Swarm Into New Jobs">
+<meta property="og:image" content="figures/fig_teaser.png">
+<style>
+  :root{
+    --bg:#f7f4ee; --card:#fffdf9; --ink:#2b2d35; --muted:#6b6e78; --line:#e4ded2;
+    --teal:#2f8f88; --teal-soft:#e3f1ef; --gold:#c99a1e; --gold-soft:#f6edd2;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:17px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+  main{max-width:880px;margin:0 auto;padding:56px 22px 40px}
+  header{text-align:center}
+  .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:.35em 0 .3em;font-weight:600}
+  .tagline{color:var(--muted);font-size:clamp(16px,2.4vw,19px);margin:0 auto 1.4em;max-width:640px;font-style:italic}
+  .authors{font-size:16px;line-height:1.9}
+  .authors .todo{color:#b4442f;background:#fbe9e4;border-radius:4px;padding:1px 6px;font-size:14px}
+  .authors .ai{color:var(--muted);font-size:15px}
+  .buttons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 8px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;
+    background:var(--ink);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
+  .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn:hover{opacity:.88}
+  figure{margin:36px 0}
+  figure img,video{width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#1b1c20}
+  figure img.light{background:#fff}
+  figcaption{color:var(--muted);font-size:14.5px;margin-top:10px;line-height:1.5}
+  h2{font-size:26px;font-weight:600;margin:56px 0 14px;padding-top:6px}
+  h2::before{content:"";display:block;width:36px;height:3px;background:var(--gold);border-radius:2px;margin-bottom:14px}
+  p{margin:0 0 1em}
+  .abstract{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;text-align:justify;hyphens:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;display:block;transition:transform .15s,border-color .15s}
+  a.card:hover{transform:translateY(-2px);border-color:var(--teal)}
+  .card{display:flex;flex-direction:column}
+  .card .go{margin-top:auto;padding-top:12px;font-size:14px;font-weight:600;color:var(--teal)}
+  .card.featured{border:1.5px solid var(--teal);background:linear-gradient(180deg,var(--teal-soft),var(--card) 70%);box-shadow:0 4px 14px rgba(47,143,136,.12)}
+  .card.featured .go{display:inline-block;align-self:flex-start;background:var(--teal);color:#fff;border-radius:999px;padding:6px 14px;margin-top:14px}
+  .badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:#8a6a12;font-size:11px;letter-spacing:.06em;vertical-align:1px}
+  .card .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  .card h3{margin:.3em 0 .35em;font-size:19px;font-weight:600}
+  .card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:640px){.two{grid-template-columns:1fr} main{padding-top:36px} .abstract{text-align:left;padding:18px}}
+  .nw{white-space:nowrap} .narrow{max-width:600px;margin-left:auto;margin-right:auto}
+  pre{background:#25272e;color:#e9e6de;border-radius:12px;padding:18px 20px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+  .copy{float:right;font-size:13px;border:1px solid #4a4d57;background:transparent;color:#e9e6de;border-radius:6px;padding:3px 10px;cursor:pointer}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--gold-soft);padding:1px 5px;border-radius:4px}
+  .note{background:var(--teal-soft);border-radius:14px;padding:18px 22px}
+  ul{padding-left:1.2em} li{margin:.3em 0}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding-top:22px;color:var(--muted);font-size:14px;text-align:center}
+  footer a,main a:not(.btn):not(.card){color:var(--teal)}
+  .yt{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;margin-top:10px;background:#000}
+  .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:12px;-webkit-overflow-scrolling:touch}
+  .slides img{flex:0 0 100%;width:100%;aspect-ratio:16/10;object-fit:contain;scroll-snap-align:center;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+  .slidebar{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;color:var(--muted)}
+  .slidebar button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+  .slidebar span{white-space:nowrap}
+  .slidebar a{margin-left:auto;white-space:nowrap;color:var(--teal);font-weight:600;text-decoration:none}
+</style>
 </head>
 <body>
 <main>
-  <header>
-    <h1>Hive, bees &amp; focus</h1>
-    <p class="muted" style="margin-top:6px">A swarm where the hive evolves its bees. These are simulation demos testing whether the idea works before any write-up. Every demo puts an evolved colony beside a tuned, hand-written colony in the same world.</p>
-  </header>
 
-  <section>
-    <h2>Demos, ranked</h2>
-    <div class="cards" id="cards"></div>
-    <p class="small muted" style="margin-top:8px">Numbers are mean scores on 50 test worlds that evolution never saw. "vs hand" is the same score for the best hand-designed colony found by grid search. <a href="https://github.com/CorelliaLab/swarm_intelligence/blob/main/RESULTS.md">Full tables</a>.</p>
-  </section>
+<header>
+  <div class="kicker sans">Perspective · November 29, 2026</div>
+  <h1>Hive: A Nest That Evolves Its Swarm Into New Jobs</h1>
+  <p class="tagline">Bees fly out, bring back what they find, and the hive rewrites their rules between sorties. Five jobs, one engine, no hand-tuned behavior.</p>
+  <div class="authors sans">
+    <span class="nw">Von Simmons<sup>*</sup></span> &nbsp;·&nbsp;
+    <span class="nw">Claude Opus 5.5<sup>†</sup></span><br>
+    <span class="ai"><sup>*</sup>Independent researcher · Contact: <a href="https://github.com/CorelliaLab/swarm_intelligence/issues">open an issue</a><br><sup>†</sup>Anthropic, AI collaborator (implementation, medium reasoning effort)</span>
+  </div>
+  <div class="buttons sans">
+    <a class="btn" href="hive-perspective.pdf">Paper (PDF)</a>
+    <a class="btn alt" href="#video">Video</a>
+    <a class="btn alt" href="#sims">Simulations</a>
+    <a class="btn alt" href="#inspirations">Inspirations</a>
+    <a class="btn alt" href="https://github.com/CorelliaLab/swarm_intelligence">Code &amp; build docs</a>
+  </div>
+</header>
 
-  <section class="panel diagram">
-    <h2>The missing scaffolding: two loops</h2>
-    <svg viewBox="0 0 900 360" role="img" aria-label="Two loops: bees act fast inside an episode, the hive evolves slowly across generations">
-      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8d8da0"/></marker></defs>
-      <g font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#e8e8f0">
-        <rect x="20" y="20" width="400" height="320" rx="14" fill="none" stroke="rgba(125,207,255,.35)"/>
-        <text x="40" y="46" fill="#7dcfff" font-size="12" letter-spacing="1.5">FAST LOOP · INSIDE ONE EPISODE</text>
-        <rect x="40" y="64" width="160" height="54" rx="8" fill="rgba(125,207,255,.08)" stroke="rgba(125,207,255,.4)"/>
-        <text x="120" y="86" text-anchor="middle">bee</text><text x="120" y="104" text-anchor="middle" fill="#8d8da0" font-size="11">cues × genome weights + salt</text>
-        <rect x="240" y="64" width="160" height="54" rx="8" fill="rgba(168,224,144,.08)" stroke="rgba(168,224,144,.4)"/>
-        <text x="320" y="86" text-anchor="middle">focus / target</text><text x="320" y="104" text-anchor="middle" fill="#8d8da0" font-size="11">flower, victim, operator, VIP</text>
-        <rect x="140" y="170" width="160" height="54" rx="8" fill="rgba(255,208,128,.08)" stroke="rgba(255,208,128,.4)"/>
-        <text x="220" y="192" text-anchor="middle">hive store</text><text x="220" y="210" text-anchor="middle" fill="#8d8da0" font-size="11">nourish ↑ · decay ↓</text>
-        <path d="M200 91 H238" stroke="#8d8da0" marker-end="url(#ar)"/>
-        <path d="M320 120 C320 160 300 190 302 196" stroke="#8d8da0" fill="none" marker-end="url(#ar)"/>
-        <path d="M140 197 C90 190 100 140 110 121" stroke="#8d8da0" fill="none" marker-end="url(#ar)"/>
-        <text x="40" y="160" fill="#c090ff" font-size="11">perturbation</text>
-        <text x="40" y="262" fill="#a8e090" font-size="12">+ feedback</text><text x="130" y="262" fill="#8d8da0" font-size="12">pheromone, beacons, threat reports, chain tip</text>
-        <text x="40" y="286" fill="#ff7a5a" font-size="12">− feedback</text><text x="130" y="286" fill="#8d8da0" font-size="12">evaporation, depletion, link strain, battery</text>
-        <text x="40" y="318" fill="#8d8da0" font-size="11">the bees' rules are fixed for the episode; behaviour emerges</text>
+<figure>
+  <img src="figures/fig_teaser.png" alt="Four evolved colonies mid-task: a relay chain in a mine, guards around a moving VIP, rescue beacons, and a caretaker colony">
+  <figcaption>Four evolved colonies, each in a representative test world it never trained on: a radio relay strung into a mine, guards around a walking VIP, rescuers answering a beacon, and a caretaker colony that relays and ferries supplies at once.</figcaption>
+</figure>
 
-        <rect x="480" y="20" width="400" height="320" rx="14" fill="none" stroke="rgba(255,208,128,.35)"/>
-        <text x="500" y="46" fill="#ffd080" font-size="12" letter-spacing="1.5">SLOW LOOP · ACROSS GENERATIONS</text>
-        <rect x="500" y="64" width="170" height="54" rx="8" fill="rgba(255,208,128,.08)" stroke="rgba(255,208,128,.4)"/>
-        <text x="585" y="86" text-anchor="middle">hive = gene pool</text><text x="585" y="104" text-anchor="middle" fill="#8d8da0" font-size="11">mean genome + mutation shape</text>
-        <rect x="700" y="64" width="160" height="54" rx="8" fill="rgba(125,207,255,.08)" stroke="rgba(125,207,255,.4)"/>
-        <text x="780" y="86" text-anchor="middle">16 colonies</text><text x="780" y="104" text-anchor="middle" fill="#8d8da0" font-size="11">each flies 3 worlds</text>
-        <rect x="700" y="170" width="160" height="54" rx="8" fill="rgba(168,224,144,.08)" stroke="rgba(168,224,144,.4)"/>
-        <text x="780" y="192" text-anchor="middle">who checks?</text><text x="780" y="210" text-anchor="middle" fill="#8d8da0" font-size="11">the hive: nectar = fitness</text>
-        <rect x="500" y="170" width="170" height="54" rx="8" fill="rgba(192,144,255,.08)" stroke="rgba(192,144,255,.4)"/>
-        <text x="585" y="192" text-anchor="middle">gene selector</text><text x="585" y="210" text-anchor="middle" fill="#8d8da0" font-size="11">trait picker × modulator</text>
-        <path d="M670 91 H698" stroke="#8d8da0" marker-end="url(#ar)"/>
-        <path d="M780 120 V168" stroke="#8d8da0" marker-end="url(#ar)"/>
-        <path d="M700 197 H672" stroke="#8d8da0" marker-end="url(#ar)"/>
-        <path d="M585 170 V120" stroke="#8d8da0" marker-end="url(#ar)"/>
-        <text x="500" y="262" fill="#c090ff" font-size="12">mutagen</text><text x="570" y="262" fill="#8d8da0" font-size="12">step-size kick when the hive is full</text>
-        <text x="500" y="286" fill="#8d8da0" font-size="12">= separable CMA-ES (an evolution strategy)</text>
-        <text x="500" y="318" fill="#8d8da0" font-size="11">the hive rewrites the bees' rules between episodes</text>
-        <path d="M420 180 H478" stroke="#8d8da0" marker-end="url(#ar)" stroke-dasharray="4 3"/>
-        <text x="449" y="172" text-anchor="middle" fill="#8d8da0" font-size="10">score</text>
-      </g>
-    </svg>
-    <p style="margin-top:10px">The whiteboards mix two clocks, and that's what made them feel disjointed. Within one sortie the bees don't learn anything. Each bee steers by a fixed weighted sum of what it senses (hive, target, pheromone, neighbours, link strength) plus its chaotic oscillator. All the positive and negative feedback lives in that fast loop. Across sorties, the hive is the learner. It scores colonies by what they bring back and moves its gene pool toward the ones that did best. That learning step is a standard algorithm, an evolution strategy.</p>
-  </section>
+<h2>Abstract</h2>
+<div class="abstract">
+A beehive is a good model for a robot swarm with a home base: workers fly out, find things, and bring back what they found, and the colony as a whole changes what it does. We ask whether that loop can be made literal. The <em>hive</em> scores what its <em>bees</em> bring back from a <em>focus</em> (a flower, a victim, a remote operator, a destination) and evolves the bees' steering rules between sorties, with a "mutagen" that kicks it out of a rut when it is full. We give the missing scaffolding for an idea first sketched on whiteboards: bees are fixed, cue-weighted controllers with a chaotic oscillator, and the hive is a separable CMA-ES evolution strategy whose per-gene mutation scale plays the role of a "trait picker". We build five applications from the original list (a self-organizing radio relay into a mine, search and rescue, protecting a moving VIP, foraging, and a caretaker that does relay and supply at once). In each, the evolved colony beat a grid-tuned hand design on 50 unseen worlds. The relay result is the most striking: evolution found a readable rule (only the chain's tip advances) that lifted uptime from 0.31 for a textbook virtual-spring chain to 0.88. Two of the original mechanisms barely mattered: evolution never asked for more chaos, and the mutagen rarely helped. This is a perspective, not a result: we release the simulations, the verification runs, and a brief for AI coding agents so anyone can pick the project up.
+</div>
 
-  <section class="panel">
-    <h2>Whiteboard → working mechanism</h2>
-    <table>
-      <tr><th>on the whiteboard</th><th>what it became</th><th>established method it matches</th></tr>
-      <tr><td>Salt A, Salt B (chaotic elements)</td><td>Each bee carries the coupled Van der Pol pair from the prototype. Its output is added to steering, and evolution sets its frequencies, coupling and gain.</td><td>Chaotic / Lévy-like exploration</td></tr>
-      <tr><td>Attractor g = base + salt + impetus</td><td>The bee policy: a weighted sum of unit vectors toward or away from each cue, with one weight set per bee mode (searching, carrying, linked, alert…).</td><td>Behaviour-based / potential-field control; linear neuroevolution</td></tr>
-      <tr><td>Hive satiation, nourish, decay</td><td>The hive store. Deliveries fill it and it drains every step. Across generations it is a decaying average of how well the colony does compared with its best-ever.</td><td>Fitness, with a memory</td></tr>
-      <tr><td>Who checks?</td><td>The hive does. It scores each colony by what reaches it (nectar, rescues, uptime, safe arrival).</td><td>Centralised fitness evaluation (evolutionary swarm robotics)</td></tr>
-      <tr><td>Gene selector: trait picker (how?) × modulator (random?)</td><td>A per-gene mutation scale. Genes the best colonies moved a lot get bigger mutations. Gaussian noise is the modulator.</td><td>Separable CMA-ES (Ros &amp; Hansen 2008)</td></tr>
-      <tr><td>Mutagen: single gene update / weight update "aka backprop"</td><td>The update of the gene pool's mean. With mirrored sampling it is a gradient estimate, so the backprop intuition was right.</td><td>Natural evolution strategies (Wierstra et al.; Salimans et al. 2017)</td></tr>
-      <tr><td>"Maybe mutagens can be trait selectors?"</td><td>Yes. Learning the mutation shape is exactly what step-size and covariance adaptation do.</td><td>Self-adaptive ES (Rechenberg, Schwefel)</td></tr>
-      <tr><td>Hive full → perturbation (prototype)</td><td>A mutagen kick. When the hive is full but has stopped improving, the step size jumps and then decays as new improvements arrive. It is tested against "kick when starving" and "no kick".</td><td>Restarts / plateau escapes (IPOP-CMA-ES)</td></tr>
-      <tr><td>Chaotic search shaped by positive reinforcement</td><td>Pheromone trails, rescue beacons, threat reports: recruitment signals bees can choose to follow. Evaporation and depletion are the brakes.</td><td>Stigmergy / ant colony optimisation (Dorigo)</td></tr>
-      <tr><td>Caretaker: forage + ansible</td><td>Each bee switches between relaying and ferrying through a response threshold. Evolution sets the spread of thresholds.</td><td>Response-threshold division of labour (Bonabeau et al. 1996)</td></tr>
-      <tr><td>Generation change → experimentation → creativity</td><td>Not built yet. This is the natural next step: keep an archive of different good behaviours instead of one champion.</td><td>Quality-diversity: MAP-Elites, novelty search</td></tr>
-    </table>
-  </section>
+<h2 id="video">Video</h2>
+<video controls playsinline preload="metadata" poster="media/poster.jpg">
+  <source src="media/hive.mp4" type="video/mp4">
+</video>
+<figcaption>About a minute: four applications, evolved colony on the left, hand design on the right, in the same representative world. Rendered frame by frame from the demos' own drawing code.</figcaption>
 
-  <section class="panel">
-    <h2>Every application on the board, ranked</h2>
-    <p class="small muted" style="margin-bottom:8px">Ranked by usefulness × how cleanly hive/bee/focus maps onto it × how cheaply it can be tested.</p>
-    <table>
-      <tr><th>#</th><th>application</th><th>why here</th><th>status</th></tr>
-      <tr><td>1</td><td>Ansible (self-organising relay)</td><td>Starred on the board. Clear real use (mines, tunnels, collapsed buildings), and a hard coordination problem: only a chain works.</td><td><a href="app.html?app=relay">demo</a></td></tr>
-      <tr><td>2</td><td>Search &amp; rescue</td><td>Find, recruit, bring back. Tests positive feedback (beacons) against negative feedback (patience, battery).</td><td><a href="app.html?app=rescue">demo</a></td></tr>
-      <tr><td>3</td><td>President (protect &amp; move)</td><td>The hive itself moves, and its movement genes co-evolve with the bees.</td><td><a href="app.html?app=escort">demo</a></td></tr>
-      <tr><td>4</td><td>Explore &amp; map (forage)</td><td>The base case and the prototype's own world. Shows stigmergy emerging.</td><td><a href="app.html?app=forage">demo</a></td></tr>
-      <tr><td>5</td><td>Caretaker</td><td>Composite: relay + ferry to a moving agent, with roles that emerge rather than being assigned.</td><td><a href="app.html?app=caretaker">demo</a></td></tr>
-      <tr><td>6</td><td>Chain of firemen</td><td>A bucket brigade. Caretaker's ferry along a relay chain with hand-offs; a small extension of the relay demo.</td><td class="muted">next</td></tr>
-      <tr><td>7</td><td>Ferry</td><td>Already inside Caretaker as a role.</td><td class="muted">covered</td></tr>
-      <tr><td>8</td><td>Search &amp; destroy</td><td>The same intercept mechanics as President, minus the moving hive. Deliberately not built.</td><td class="muted">skip</td></tr>
-      <tr><td>9</td><td>Search &amp; build / terraform</td><td>Needs a world bees can modify (blocks, terrain). Collective construction (e.g. TERMES) shows it can work, but it's a much bigger sim.</td><td class="muted">later</td></tr>
-      <tr><td>10</td><td>Self-organising factory, self-replication, synthesis</td><td>Needs materials, recipes and assembly. Research-scale; the hive/bee loop would be one ingredient.</td><td class="muted">later</td></tr>
-    </table>
-  </section>
+<h2 id="sims">Try it in your browser</h2>
+<p>Each demo flies the verified evolved colony next to a hand design in the same world, shows the verified results, and lets you evolve your own colony in the browser. They run on a phone.</p>
+<div class="grid sans">
+  <a class="card featured" href="app.html?app=relay"><div class="tag">Ansible <span class="badge">Start here</span></div><h3>A relay chain into a mine</h3><p>Radio needs range and line of sight. Evolved: only the chain's tip chases the operator. Uptime 0.88 vs 0.65.</p><span class="go">Run the simulation →</span></a>
+  <a class="card" href="app.html?app=escort"><div class="tag">President</div><h3>The hive moves too</h3><p>The VIP's walking genes co-evolve with its guards. Arrives twice as fast with half the breaches.</p><span class="go">Open →</span></a>
+  <a class="card" href="app.html?app=caretaker"><div class="tag">Caretaker</div><h3>Relay and ferry</h3><p>Bees choose jobs by response thresholds; a few become specialist ferries.</p><span class="go">Open →</span></a>
+  <a class="card" href="app.html?app=rescue"><div class="tag">Search &amp; rescue</div><h3>Beacons recruit carriers</h3><p>Three bees per victim, batteries, patience. Positive vs. negative feedback.</p><span class="go">Open →</span></a>
+  <a class="card" href="app.html?app=forage"><div class="tag">Explore &amp; map</div><h3>The prototype, at colony scale</h3><p>Hidden flowers that run out, pheromone trails that fade.</p><span class="go">Open →</span></a>
+  <a class="card" href="demos.html"><div class="tag">Map</div><h3>Whiteboard → mechanism</h3><p>Every element of the original sketches, what it became, and the full ranking of applications.</p><span class="go">Open →</span></a>
+</div>
 
-  <section class="panel" id="findings">
-    <h2>What the simulations say</h2>
-    <div id="findtext"><p class="muted">Loading…</p></div>
-  </section>
+<h2>What we found</h2>
+<figure style="margin-top:0">
+  <img class="light" src="figures/fig_results.png" alt="Evolved vs hand-designed scores in five tasks">
+  <figcaption>Evolved colonies beat grid-tuned hand designs in all five tasks on 50 unseen worlds: by a lot where the right coordination isn't obvious (relay, president), by a little where the hand design is already near the limit (rescue, forage).</figcaption>
+</figure>
+<figure>
+  <img src="figures/fig_relay_compare.png" alt="Evolved relay chain vs two hand designs">
+  <figcaption>Same mine, same moment. Evolution found "only the tip advances"; written by hand, that rule doubled the hand design's uptime, but the evolved colony still won on every test world.</figcaption>
+</figure>
+<figure>
+  <img class="light" src="figures/fig_mechanisms.png" alt="Mutagen ablation and chosen oscillator gain">
+  <figcaption>Two original mechanisms that barely mattered at this scale. Left: the mutagen rule makes no consistent difference. Right: evolution never asked for more chaos.</figcaption>
+</figure>
 
-  <p class="small muted">Original prototype: <a href="prototype.html">two bees, hive &amp; flower</a>. Source: <a href="https://github.com/CorelliaLab/swarm_intelligence">github.com/CorelliaLab/swarm_intelligence</a>.</p>
+<h2>Build one</h2>
+<p>The relay is the closest application to hardware. The starting point is a six-drone kit of Bitcraze Crazyflie nano-quadcopters with optical-flow and ranging decks, about <b>$360 per drone</b> at approximate list prices. The evolved policy is fourteen weights and a spacing threshold. The big open questions are real radio links (not a 12&nbsp;m disk), drone-to-drone mesh routing, and flight time.</p>
+<p>Notes, risks and the parts list are in <a href="https://github.com/CorelliaLab/swarm_intelligence/tree/main/hardware"><code>hardware/</code></a>.</p>
+
+<h2>Use it with your AI agent</h2>
+<div class="note">
+<p>This repo is meant to be handed to a coding agent as a starting brief. <a href="https://github.com/CorelliaLab/swarm_intelligence/blob/main/AGENTS.md"><code>AGENTS.md</code></a> explains the model, the house rules, the open questions and good first tasks.</p>
+<pre class="sans" style="margin-top:10px"><code style="background:none;padding:0;color:inherit">git clone https://github.com/CorelliaLab/swarm_intelligence
+cd swarm_intelligence
+# then tell your agent:
+"Read AGENTS.md, run a quick evolution, and pick an open question."</code></pre>
+</div>
+
+<h2 id="inspirations">Inspirations</h2>
+<p>Before any of the code here, there were three whiteboards and a two-bee prototype. They are where the idea came from, shown as they were.</p>
+<div class="two">
+  <div class="card">
+    <div class="tag sans">The prototype</div>
+    <img src="media/inspiration/prototype-two-bees.gif" alt="Two oscillator bees orbiting a hive and a flower" style="width:100%;max-height:360px;object-fit:contain;border-radius:10px;margin-top:10px;background:#06060e">
+    <p class="sans" style="margin-top:10px"><b style="color:var(--ink)">Two bees, a hive and a flower.</b> Each bee is a pair of coupled Van der Pol oscillators pulled by two basins of attraction. When the hive store fills, each bee is kicked into a new orbit. <a href="prototype.html">Run it</a>.</p>
+  </div>
+  <div class="card">
+    <div class="tag sans">The name</div>
+    <h3 class="sans">The ansible</h3>
+    <p class="sans">The relay demo is named after the instantaneous interstellar communicator of science fiction, best known from Orson Scott Card's <i>Ender's Game</i>. The use case: teams of drones carrying a radio link into mines and other places with no reception, so people can work remotely without cables.</p>
+  </div>
+</div>
+<h3 class="sans" style="font-size:18px;margin:28px 0 10px">The original whiteboards</h3>
+<div class="slides" id="slides">
+  <img src="media/inspiration/board-1.jpg" alt="Whiteboard 1: hive behavior" loading="lazy">
+  <img src="media/inspiration/board-2.jpg" alt="Whiteboard 2: mechanisms" loading="lazy">
+  <img src="media/inspiration/board-3.jpg" alt="Whiteboard 3: applications" loading="lazy">
+</div>
+<div class="slidebar sans"><button onclick="slideBy(-1)" aria-label="Previous board">‹</button><span id="slidepos">1 / 3</span><button onclick="slideBy(1)" aria-label="Next board">›</button><a href="media/inspiration/hive-whiteboards.pdf">Whiteboards (PDF)</a></div>
+<figcaption>Sketches by Von Simmons. (1) Hive behavior: salts, the hive store, nourish and decay, the mutagen and the gene selector, with "who checks?" and "who does this?" left open. (2) Mechanisms: attractor, focus and target terms, chaotic search shaped by positive reinforcement. (3) The application list this project ranked and built from.</figcaption>
+
+<h2>Related work to spark ideas</h2>
+<p>Not a survey, just things that are fun to read next to this one: how honeybee colonies pick among nectar sources by recruitment alone, response thresholds and the division of labor, ant-colony optimization, evolutionary swarm robotics and evolved behaviors on real aquatic swarms, embodied evolution, CMA-ES and its separable variant, natural evolution strategies, novelty search and MAP-Elites, connectivity-preserving robot networks, physicomimetics, and TERMES. The paper has the references.</p>
+
+<h2>A note on how this was made</h2>
+<p>The idea is an old one, sketched on whiteboards and in a small prototype, then shelved. The simulations, evolution engine, 45 verification runs, figures, video and this page were built in a single day of conversation with Claude Opus 5.5 (Anthropic), which wrote the implementation. The human author brought the idea and the applications, chose the direction, judged the results, and made the calls. We say this plainly because it is part of the point: trying an idea is now cheap enough that shelved ideas are worth sharing.</p>
+
+<h2>Citation</h2>
+<pre><button class="copy sans" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('bib').innerText);this.textContent='Copied'">Copy</button><code id="bib" style="background:none;padding:0;color:inherit">@misc{hive2026,
+  title  = {Hive: A Nest That Evolves Its Swarm Into New Jobs},
+  author = {Simmons, Von and {Claude Opus 5.5}},
+  year   = {2026},
+  month  = nov,
+  note   = {Perspective},
+  url    = {https://corellialab.github.io/swarm_intelligence/}
+}</code></pre>
+
+<footer class="sans">
+  Code under <a href="https://github.com/CorelliaLab/swarm_intelligence/blob/main/LICENSE">MIT</a>; text, figures and video under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.<br>
+  Page format follows <a href="https://corellialab.github.io/slugbot/">Slugbot</a>, itself inspired by Disney Research project pages.
+</footer>
 </main>
-<script type="module">
-const S = await (await fetch('data/summary.json')).json().catch(() => ({}));
-const meta = [['relay', 'Ansible relay chain', 'uptime'], ['rescue', 'Search & rescue', 'score'], ['escort', 'Protect the president', 'score'], ['forage', 'Explore & map', 'score'], ['caretaker', 'Caretaker', 'score']];
-document.getElementById('cards').innerHTML = meta.map(([k, t, u], i) => {
-  const s = S[k];
-  const line = s ? `${u} ${s.evolved.toFixed(2)} vs hand ${s.hand.toFixed(2)} · wins ${Math.round(100 * s.winRate)}% of worlds` : 'running…';
-  return `<a class="card" href="app.html?app=${k}"><span class="tag">#${i + 1}</span><h3>${t}</h3><span class="k">${line}</span></a>`;
-}).join('');
-try { document.getElementById('findtext').innerHTML = await (await fetch('data/findings.html')).text(); } catch {}
+<script>
+(function(){var el=document.getElementById('slides'),pos=document.getElementById('slidepos');
+function cur(){return Math.round(el.scrollLeft/(el.clientWidth+12));}
+window.slideBy=function(d){var n=el.children.length,i=Math.max(0,Math.min(n-1,cur()+d));el.scrollTo({left:i*(el.clientWidth+12)});};
+el.addEventListener('scroll',function(){pos.textContent=(cur()+1)+' / '+el.children.length;},{passive:true});})();
 </script>
 </body>
 </html>
