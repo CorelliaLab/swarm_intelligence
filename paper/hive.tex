@@ -184,7 +184,7 @@ All five run on the same core and the same hive. Each has a hand design written 
 \section{A buildable starting point}
 \label{sec:build}
 
-The relay is the application closest to hardware. \texttt{hardware/DESIGN.md} sketches a first kit around Bitcraze Crazyflie nano-quadcopters~\cite{bitcraze_crazyflie} with optical-flow and ranging decks, at roughly \$360 per drone at approximate list prices: the base station is a laptop with a radio dongle, the evolved relay policy runs on each drone as Eq.~\ref{eq:steer} with seven weights per mode, and link strength comes from the radio's own packet statistics. The key risks are that indoor radio range and line of sight are much messier than the simulation's 12\,m disk, that hop counts need a mesh protocol the drones do not ship with, and that flight time limits how deep a chain can go. A second step would evolve in simulation calibrated against measured link maps, then fly the champion.
+The relay is the application closest to hardware. \texttt{hardware/DESIGN.md} sketches a first kit around Bitcraze Crazyflie nano-quadcopters~\cite{bitcraze_crazyflie} with optical-flow and ranging decks, at roughly \$360 per drone (approximate list prices, typed in by hand and not checked against the store): the base station is a laptop with a radio dongle, the evolved relay policy runs on each drone as Eq.~\ref{eq:steer} with seven weights per mode, and link strength comes from the radio's own packet statistics. The key risks are that indoor radio range and line of sight are much messier than the simulation's 12\,m disk, that hop counts need a mesh protocol the drones do not ship with, and that flight time limits how deep a chain can go. A second step would evolve in simulation calibrated against measured link maps, then fly the champion.
 
 \section{Limitations and open questions}
 
@@ -208,7 +208,7 @@ A hive that scores what its bees bring back, and evolves their rules between sor
 The idea, its whiteboard architecture, the prototype, the list of applications, and the decisions about scope are the human author's. Claude Opus 5.5 (Anthropic), running at medium reasoning effort, mapped the whiteboard elements to established methods, wrote the simulations, the evolution engine and the verification and tuning scripts, ran the 45 evolution runs, made the figures, video and site, and drafted this text under the human author's direction, in a single day of conversation. References were chosen by the AI and are checked automatically for existence; \todo{confirm the human author has reviewed the final text}. We list the AI as a collaborator because that is an accurate description of how the work was done.
 
 \section*{Acknowledgments}
-\todo{optional: where the idea took shape, if you want it credited}
+We thank Ruoyu Lin and Alex Nguyen for helpful conversations.
 
 \bibliographystyle{unsrtnat}
 \small

@@ -31,7 +31,7 @@ operator radio  ⇄  drone n (tip)  ⇄  …  ⇄  drone 1  ⇄  hive: laptop + 
 
 ## Bill of materials
 
-See [`bom.csv`](bom.csv). For a 6-drone starter kit, approximate list prices give about **$360 per drone** (including the shared base-station radio) and **about $2,200 in total**. Prices are approximate as of 2025 and **must be checked** at the store before ordering. They were not scripted (see `HOW_TO_REVIEW.md`, soft spots).
+See [`bom.csv`](bom.csv). For a 6-drone starter kit, approximate list prices give about **$360 per drone** (including the shared base-station radio) and **about $2,200 in total**. Prices are unverified: approximate list prices as of 2025, typed in by hand, and not checked against the store. Treat the total as a rough budget and check current prices before ordering. They were not scripted (see `HOW_TO_REVIEW.md`, soft spots).
 
 ## Key risks
 
