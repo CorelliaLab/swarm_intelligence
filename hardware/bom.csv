@@ -1,6 +1,6 @@
 item,qty_per_drone,approx_unit_usd,notes,source
-Crazyflie 2.1+ nano quadcopter,1,225,27 g open-source flight controller; nRF51 radio,https://www.bitcraze.io/buy/buyers-guide/
-Flow deck v2,1,60,optical flow + downward ToF for indoor position hold,https://www.bitcraze.io/buy/buyers-guide/
-Multi-ranger deck,1,55,5-direction ToF ranging: walls and tunnel following,https://www.bitcraze.io/buy/buyers-guide/
-Spare 250 mAh LiPo,2,10,swap for longer tests; flight time is a key risk,https://www.bitcraze.io/buy/buyers-guide/
-Crazyradio 2.0 (base station / hive),0.17,40,one per hive laptop (qty shown per drone for a 6-drone kit),https://www.bitcraze.io/buy/buyers-guide/
+Crazyflie 2.1+ nano quadcopter,1,225,27 g open-source flight controller; nRF51 radio,https://www.bitcraze.io/products/crazyflie-2-1-plus/
+Flow deck v2,1,60,optical flow + downward ToF for indoor position hold,https://www.bitcraze.io/products/crazyflie-2-1-plus/
+Multi-ranger deck,1,55,5-direction ToF ranging: walls and tunnel following,https://www.bitcraze.io/products/crazyflie-2-1-plus/
+Spare 250 mAh LiPo,2,10,swap for longer tests; flight time is a key risk,https://www.bitcraze.io/products/crazyflie-2-1-plus/
+Crazyradio 2.0 (base station / hive),0.17,40,one per hive laptop (qty shown per drone for a 6-drone kit),https://www.bitcraze.io/products/crazyflie-2-1-plus/
