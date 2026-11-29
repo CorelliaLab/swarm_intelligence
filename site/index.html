@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hive, bees &amp; focus</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Hive, bees &amp; focus</h1>
+    <p class="muted" style="margin-top:6px">A swarm where the hive evolves its bees. These are simulation demos testing whether the idea works before any write-up. Every demo puts an evolved colony beside a tuned, hand-written colony in the same world.</p>
+  </header>
+
+  <section>
+    <h2>Demos, ranked</h2>
+    <div class="cards" id="cards"></div>
+    <p class="small muted" style="margin-top:8px">Numbers are mean scores on 50 test worlds that evolution never saw. "vs hand" is the same score for the best hand-designed colony found by grid search. <a href="https://github.com/CorelliaLab/swarm_intelligence/blob/main/RESULTS.md">Full tables</a>.</p>
+  </section>
+
+  <section class="panel diagram">
+    <h2>The missing scaffolding: two loops</h2>
+    <svg viewBox="0 0 900 360" role="img" aria-label="Two loops: bees act fast inside an episode, the hive evolves slowly across generations">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8d8da0"/></marker></defs>
+      <g font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#e8e8f0">
+        <rect x="20" y="20" width="400" height="320" rx="14" fill="none" stroke="rgba(125,207,255,.35)"/>
+        <text x="40" y="46" fill="#7dcfff" font-size="12" letter-spacing="1.5">FAST LOOP · INSIDE ONE EPISODE</text>
+        <rect x="40" y="64" width="160" height="54" rx="8" fill="rgba(125,207,255,.08)" stroke="rgba(125,207,255,.4)"/>
+        <text x="120" y="86" text-anchor="middle">bee</text><text x="120" y="104" text-anchor="middle" fill="#8d8da0" font-size="11">cues × genome weights + salt</text>
+        <rect x="240" y="64" width="160" height="54" rx="8" fill="rgba(168,224,144,.08)" stroke="rgba(168,224,144,.4)"/>
+        <text x="320" y="86" text-anchor="middle">focus / target</text><text x="320" y="104" text-anchor="middle" fill="#8d8da0" font-size="11">flower, victim, operator, VIP</text>
+        <rect x="140" y="170" width="160" height="54" rx="8" fill="rgba(255,208,128,.08)" stroke="rgba(255,208,128,.4)"/>
+        <text x="220" y="192" text-anchor="middle">hive store</text><text x="220" y="210" text-anchor="middle" fill="#8d8da0" font-size="11">nourish ↑ · decay ↓</text>
+        <path d="M200 91 H238" stroke="#8d8da0" marker-end="url(#ar)"/>
+        <path d="M320 120 C320 160 300 190 302 196" stroke="#8d8da0" fill="none" marker-end="url(#ar)"/>
+        <path d="M140 197 C90 190 100 140 110 121" stroke="#8d8da0" fill="none" marker-end="url(#ar)"/>
+        <text x="40" y="160" fill="#c090ff" font-size="11">perturbation</text>
+        <text x="40" y="262" fill="#a8e090" font-size="12">+ feedback</text><text x="130" y="262" fill="#8d8da0" font-size="12">pheromone, beacons, threat reports, chain tip</text>
+        <text x="40" y="286" fill="#ff7a5a" font-size="12">− feedback</text><text x="130" y="286" fill="#8d8da0" font-size="12">evaporation, depletion, link strain, battery</text>
+        <text x="40" y="318" fill="#8d8da0" font-size="11">the bees' rules are fixed for the episode; behaviour emerges</text>
+
+        <rect x="480" y="20" width="400" height="320" rx="14" fill="none" stroke="rgba(255,208,128,.35)"/>
+        <text x="500" y="46" fill="#ffd080" font-size="12" letter-spacing="1.5">SLOW LOOP · ACROSS GENERATIONS</text>
+        <rect x="500" y="64" width="170" height="54" rx="8" fill="rgba(255,208,128,.08)" stroke="rgba(255,208,128,.4)"/>
+        <text x="585" y="86" text-anchor="middle">hive = gene pool</text><text x="585" y="104" text-anchor="middle" fill="#8d8da0" font-size="11">mean genome + mutation shape</text>
+        <rect x="700" y="64" width="160" height="54" rx="8" fill="rgba(125,207,255,.08)" stroke="rgba(125,207,255,.4)"/>
+        <text x="780" y="86" text-anchor="middle">16 colonies</text><text x="780" y="104" text-anchor="middle" fill="#8d8da0" font-size="11">each flies 3 worlds</text>
+        <rect x="700" y="170" width="160" height="54" rx="8" fill="rgba(168,224,144,.08)" stroke="rgba(168,224,144,.4)"/>
+        <text x="780" y="192" text-anchor="middle">who checks?</text><text x="780" y="210" text-anchor="middle" fill="#8d8da0" font-size="11">the hive: nectar = fitness</text>
+        <rect x="500" y="170" width="170" height="54" rx="8" fill="rgba(192,144,255,.08)" stroke="rgba(192,144,255,.4)"/>
+        <text x="585" y="192" text-anchor="middle">gene selector</text><text x="585" y="210" text-anchor="middle" fill="#8d8da0" font-size="11">trait picker × modulator</text>
+        <path d="M670 91 H698" stroke="#8d8da0" marker-end="url(#ar)"/>
+        <path d="M780 120 V168" stroke="#8d8da0" marker-end="url(#ar)"/>
+        <path d="M700 197 H672" stroke="#8d8da0" marker-end="url(#ar)"/>
+        <path d="M585 170 V120" stroke="#8d8da0" marker-end="url(#ar)"/>
+        <text x="500" y="262" fill="#c090ff" font-size="12">mutagen</text><text x="570" y="262" fill="#8d8da0" font-size="12">step-size kick when the hive is full</text>
+        <text x="500" y="286" fill="#8d8da0" font-size="12">= separable CMA-ES (an evolution strategy)</text>
+        <text x="500" y="318" fill="#8d8da0" font-size="11">the hive rewrites the bees' rules between episodes</text>
+        <path d="M420 180 H478" stroke="#8d8da0" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+        <text x="449" y="172" text-anchor="middle" fill="#8d8da0" font-size="10">score</text>
+      </g>
+    </svg>
+    <p style="margin-top:10px">The whiteboards mix two clocks, and that's what made them feel disjointed. Within one sortie the bees don't learn anything. Each bee steers by a fixed weighted sum of what it senses (hive, target, pheromone, neighbours, link strength) plus its chaotic oscillator. All the positive and negative feedback lives in that fast loop. Across sorties, the hive is the learner. It scores colonies by what they bring back and moves its gene pool toward the ones that did best. That learning step is a standard algorithm, an evolution strategy.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Whiteboard → working mechanism</h2>
+    <table>
+      <tr><th>on the whiteboard</th><th>what it became</th><th>established method it matches</th></tr>
+      <tr><td>Salt A, Salt B (chaotic elements)</td><td>Each bee carries the coupled Van der Pol pair from the prototype. Its output is added to steering, and evolution sets its frequencies, coupling and gain.</td><td>Chaotic / Lévy-like exploration</td></tr>
+      <tr><td>Attractor g = base + salt + impetus</td><td>The bee policy: a weighted sum of unit vectors toward or away from each cue, with one weight set per bee mode (searching, carrying, linked, alert…).</td><td>Behaviour-based / potential-field control; linear neuroevolution</td></tr>
+      <tr><td>Hive satiation, nourish, decay</td><td>The hive store. Deliveries fill it and it drains every step. Across generations it is a decaying average of how well the colony does compared with its best-ever.</td><td>Fitness, with a memory</td></tr>
+      <tr><td>Who checks?</td><td>The hive does. It scores each colony by what reaches it (nectar, rescues, uptime, safe arrival).</td><td>Centralised fitness evaluation (evolutionary swarm robotics)</td></tr>
+      <tr><td>Gene selector: trait picker (how?) × modulator (random?)</td><td>A per-gene mutation scale. Genes the best colonies moved a lot get bigger mutations. Gaussian noise is the modulator.</td><td>Separable CMA-ES (Ros &amp; Hansen 2008)</td></tr>
+      <tr><td>Mutagen: single gene update / weight update "aka backprop"</td><td>The update of the gene pool's mean. With mirrored sampling it is a gradient estimate, so the backprop intuition was right.</td><td>Natural evolution strategies (Wierstra et al.; Salimans et al. 2017)</td></tr>
+      <tr><td>"Maybe mutagens can be trait selectors?"</td><td>Yes. Learning the mutation shape is exactly what step-size and covariance adaptation do.</td><td>Self-adaptive ES (Rechenberg, Schwefel)</td></tr>
+      <tr><td>Hive full → perturbation (prototype)</td><td>A mutagen kick. When the hive is full but has stopped improving, the step size jumps and then decays as new improvements arrive. It is tested against "kick when starving" and "no kick".</td><td>Restarts / plateau escapes (IPOP-CMA-ES)</td></tr>
+      <tr><td>Chaotic search shaped by positive reinforcement</td><td>Pheromone trails, rescue beacons, threat reports: recruitment signals bees can choose to follow. Evaporation and depletion are the brakes.</td><td>Stigmergy / ant colony optimisation (Dorigo)</td></tr>
+      <tr><td>Caretaker: forage + ansible</td><td>Each bee switches between relaying and ferrying through a response threshold. Evolution sets the spread of thresholds.</td><td>Response-threshold division of labour (Bonabeau et al. 1996)</td></tr>
+      <tr><td>Generation change → experimentation → creativity</td><td>Not built yet. This is the natural next step: keep an archive of different good behaviours instead of one champion.</td><td>Quality-diversity: MAP-Elites, novelty search</td></tr>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Every application on the board, ranked</h2>
+    <p class="small muted" style="margin-bottom:8px">Ranked by usefulness × how cleanly hive/bee/focus maps onto it × how cheaply it can be tested.</p>
+    <table>
+      <tr><th>#</th><th>application</th><th>why here</th><th>status</th></tr>
+      <tr><td>1</td><td>Ansible (self-organising relay)</td><td>Starred on the board. Clear real use (mines, tunnels, collapsed buildings), and a hard coordination problem: only a chain works.</td><td><a href="app.html?app=relay">demo</a></td></tr>
+      <tr><td>2</td><td>Search &amp; rescue</td><td>Find, recruit, bring back. Tests positive feedback (beacons) against negative feedback (patience, battery).</td><td><a href="app.html?app=rescue">demo</a></td></tr>
+      <tr><td>3</td><td>President (protect &amp; move)</td><td>The hive itself moves, and its movement genes co-evolve with the bees.</td><td><a href="app.html?app=escort">demo</a></td></tr>
+      <tr><td>4</td><td>Explore &amp; map (forage)</td><td>The base case and the prototype's own world. Shows stigmergy emerging.</td><td><a href="app.html?app=forage">demo</a></td></tr>
+      <tr><td>5</td><td>Caretaker</td><td>Composite: relay + ferry to a moving agent, with roles that emerge rather than being assigned.</td><td><a href="app.html?app=caretaker">demo</a></td></tr>
+      <tr><td>6</td><td>Chain of firemen</td><td>A bucket brigade. Caretaker's ferry along a relay chain with hand-offs; a small extension of the relay demo.</td><td class="muted">next</td></tr>
+      <tr><td>7</td><td>Ferry</td><td>Already inside Caretaker as a role.</td><td class="muted">covered</td></tr>
+      <tr><td>8</td><td>Search &amp; destroy</td><td>The same intercept mechanics as President, minus the moving hive. Deliberately not built.</td><td class="muted">skip</td></tr>
+      <tr><td>9</td><td>Search &amp; build / terraform</td><td>Needs a world bees can modify (blocks, terrain). Collective construction (e.g. TERMES) shows it can work, but it's a much bigger sim.</td><td class="muted">later</td></tr>
+      <tr><td>10</td><td>Self-organising factory, self-replication, synthesis</td><td>Needs materials, recipes and assembly. Research-scale; the hive/bee loop would be one ingredient.</td><td class="muted">later</td></tr>
+    </table>
+  </section>
+
+  <section class="panel" id="findings">
+    <h2>What the simulations say</h2>
+    <div id="findtext"><p class="muted">Loading…</p></div>
+  </section>
+
+  <p class="small muted">Original prototype: <a href="prototype.html">two bees, hive &amp; flower</a>. Source: <a href="https://github.com/CorelliaLab/swarm_intelligence">github.com/CorelliaLab/swarm_intelligence</a>.</p>
+</main>
+<script type="module">
+const S = await (await fetch('data/summary.json')).json().catch(() => ({}));
+const meta = [['relay', 'Ansible relay chain', 'uptime'], ['rescue', 'Search & rescue', 'score'], ['escort', 'Protect the president', 'score'], ['forage', 'Explore & map', 'score'], ['caretaker', 'Caretaker', 'score']];
+document.getElementById('cards').innerHTML = meta.map(([k, t, u], i) => {
+  const s = S[k];
+  const line = s ? `${u} ${s.evolved.toFixed(2)} vs hand ${s.hand.toFixed(2)} · wins ${Math.round(100 * s.winRate)}% of worlds` : 'running…';
+  return `<a class="card" href="app.html?app=${k}"><span class="tag">#${i + 1}</span><h3>${t}</h3><span class="k">${line}</span></a>`;
+}).join('');
+try { document.getElementById('findtext').innerHTML = await (await fetch('data/findings.html')).text(); } catch {}
+</script>
+</body>
+</html>

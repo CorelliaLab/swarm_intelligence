@@ -1,0 +1,11 @@
+{
+  "name": "swarm-intelligence",
+  "private": true,
+  "type": "module",
+  "description": "Hive, bees & focus: an evolving swarm, with simulation demos",
+  "scripts": {
+    "verify": "scripts/verify.sh 4",
+    "tune": "for a in relay rescue escort forage caretaker; do node scripts/tune.mjs $a; done",
+    "serve": "python3 -m http.server 8000 -d site"
+  }
+}

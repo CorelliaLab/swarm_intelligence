@@ -1,0 +1,11 @@
+import { evolve, evaluate } from '../site/js/hive.js';
+const name = process.argv[2], gens = +(process.argv[3] ?? 30), mut = process.argv[4] ?? 'satiation';
+const app = (await import(`../site/js/apps/${name}.js`)).default;
+const test = Array.from({ length: 20 }, (_, i) => 900000 + i);
+let t0 = Date.now();
+for (const [k, v] of Object.entries(app.baselines)) console.log(k, evaluate(app, v, test).toFixed(4), app.run(v, 900001));
+console.log('baseline eval ms', Date.now() - t0); t0 = Date.now();
+const { champion, hive } = evolve(app, { gens, mutagen: mut, seed: +(process.argv[5] ?? 1) }, (h) => { const x = h.history.at(-1); if (x.gen % 5 === 0) console.log(x.gen, x.best.toFixed(3), x.mean.toFixed(3), x.sigma.toFixed(2), x.M.toFixed(2), ((Date.now() - t0) / 1000).toFixed(0) + 's'); });
+console.log('evolved', evaluate(app, champion, test).toFixed(4), app.run(champion, 900001), 'kicks', hive.kicks);
+import { decode } from '../site/js/core.js';
+const g = decode(app.spec, champion); console.log(Object.fromEntries(Object.entries(g).map(([k, v]) => [k, +v.toFixed(2)])));

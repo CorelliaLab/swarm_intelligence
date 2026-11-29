@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm demo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <nav><a href="index.html">← Hive, bees &amp; focus</a><span id="navapps"></span></nav>
+  <header>
+    <h1 id="title">…</h1>
+    <p id="lede" class="muted" style="margin-top:6px"></p>
+  </header>
+
+  <section class="panel">
+    <div class="controls" style="margin-bottom:12px">
+      <button id="play" class="primary">Pause</button>
+      <button id="reset">New world</button>
+      <label class="inline">speed <input id="speed" type="range" min="1" max="12" value="3"></label>
+      <label class="inline">compare with <select id="baseline"></select></label>
+      <span class="small muted">Both colonies fly in the same world with the same random seed.</span>
+    </div>
+    <div class="pair">
+      <div class="sim"><div class="simhead"><b style="color:var(--green)" id="leftname">Evolved colony</b><span class="small muted" id="leftnote"></span></div><canvas id="cl"></canvas><div class="stats" id="sl"></div></div>
+      <div class="sim"><div class="simhead"><b id="rightname">Baseline</b><span class="small muted">hand-written rules</span></div><canvas id="cr"></canvas><div class="stats" id="sr"></div></div>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="panel"><h2>Who is who</h2><dl class="roles" id="roles"></dl><p class="small muted" style="margin-top:10px" id="scoretext"></p></div>
+    <div class="panel"><h2>Verified result · 50 unseen worlds</h2><table id="results"></table><p class="small muted" style="margin-top:8px" id="resnote"></p></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel chart"><h2>How the hive learned</h2><div id="curve"></div><div class="legend" id="curvelegend"></div><p class="small muted" style="margin-top:6px">Best colony per generation, averaged over 3 independent runs per mutagen rule. Each generation tests 16 genomes on 3 fresh random worlds.</p></div>
+    <div class="panel"><h2>What evolution chose</h2><div id="genes"></div><p class="small muted" style="margin-top:8px">Steering weights of the champion genome. Each row is a bee mode, each column a sensed cue. Blue pulls toward the cue and red pushes away from it.</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>Evolve it yourself</h2>
+    <p class="small muted" style="margin-bottom:10px">This runs the hive's evolution strategy in your browser, starting from a blank genome. When it finishes, the new champion replaces the left colony. It is a smaller run than the verified one above, so expect a weaker result and a few minutes of computing.</p>
+    <div class="controls">
+      <label class="inline">generations <select id="egens"><option>10</option><option selected>20</option><option>40</option></select></label>
+      <label class="inline">mutagen <select id="emode"><option value="satiation">kick when hive is full (prototype)</option><option value="starvation">kick when hive is starving</option><option value="none">no mutagen</option></select></label>
+      <button id="evolve" class="primary">Start evolving</button>
+      <span id="estatus" class="small muted"></span>
+    </div>
+    <div class="chart" id="ecurve" style="margin-top:10px"></div>
+  </section>
+</main>
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>
