@@ -1,37 +1,59 @@
-# Hive, bees & focus
+# Hive: A Nest That Evolves Its Swarm Into New Jobs
 
-A swarm where the **hive evolves its bees**. Bees explore toward a **focus** (a flower, a victim, a remote operator, a destination). What they bring back nourishes the hive. The hive uses that signal to rewrite the bees' rules from one generation to the next, and when it is full it kicks itself with a mutagen to try something new.
+**An open perspective.** A swarm with a home: bees fly out toward a focus (a flower, a victim, a remote operator, a destination), and the hive scores what comes back and evolves the bees' rules between sorties. When the hive is full but no longer improving, a mutagen kicks it into trying something new. In five applications from the original whiteboard list, the evolved colony beat a grid-tuned hand design on 50 unseen worlds.
 
-This repo is the simulation stage: does the idea actually do something useful? Every demo runs an evolved colony beside a hand-written colony that was grid-tuned, in the same worlds, and scores both on 50 test worlds evolution never saw.
+- **Project page:** https://corellialab.github.io/swarm_intelligence/
+- **Paper:** [`paper/hive-perspective.pdf`](paper/hive-perspective.pdf)
+- **Video:** [`media/hive.mp4`](media/hive.mp4) (65 s)
+- **Live demos:** https://corellialab.github.io/swarm_intelligence/demos.html
 
-**Live demos:** https://corellialab.github.io/swarm_intelligence/
+| Task | Evolved | Best hand design | Runs beating hand |
+| --- | --- | --- | --- |
+| Ansible relay chain | 0.88 | 0.65 (tip-led; textbook spring 0.31) | 9/9 |
+| Protect the president | 0.77 | 0.13 | 9/9 |
+| Search & rescue | 0.91 | 0.86 | 9/9 |
+| Caretaker (relay + ferry) | 0.76 | 0.71 | 9/9 |
+| Explore & forage | 0.745 | 0.725 | 8/9 |
 
-| # | demo | what it tests |
-|---|------|---------------|
-| 1 | [Ansible relay chain](site/js/apps/relay.js) | drones keep a multi-hop radio link to an operator moving through a mine (range + line of sight) |
-| 2 | [Search & rescue](site/js/apps/rescue.js) | find heavy victims, recruit two more bees by beacon, carry home, on limited batteries |
-| 3 | [Protect the president](site/js/apps/escort.js) | the hive is a moving VIP; bees body-block faster threats; hive movement genes co-evolve |
-| 4 | [Explore & map](site/js/apps/forage.js) | the prototype's world at colony scale: hidden depleting flowers, pheromone trails |
-| 5 | [Caretaker](site/js/apps/caretaker.js) | relay + supply ferry to a moving miner, roles via evolved response thresholds |
+Every number comes from a script ([`RESULTS.md`](RESULTS.md)). These are toy 2-D worlds with idealized sensing. The paper says where they break.
 
-Results: [RESULTS.md](RESULTS.md).
+## Repo map
 
-## How the pieces fit
+| Path | What |
+| --- | --- |
+| `paper/` | `hive.tex`, `refs.bib`, `tools/check_refs.py`, `figures/`, `hive-perspective.pdf` |
+| `site/` | Project page (`index.html`), demos (`demos.html`, `app.html?app=relay`), shared sim code (`js/core.js`, `js/hive.js`, `js/apps/*.js`), results (`data/`) |
+| `experiments/` | Training, tuning, verification (`verify.sh`), report, figure data, plots, panels, video; `runs/` holds all 45 verified runs |
+| `hardware/` | `DESIGN.md` and `bom.csv`: an unbuilt nano-drone relay kit (about $360 per drone) |
+| `media/` | Video, poster, section GIFs, and `inspiration/` (the original whiteboards and two-bee prototype) |
+| `AGENTS.md` | How to build on this, for agents and humans |
+| `HOW_TO_REVIEW.md` | Optional guide for reviewers |
 
-There are two loops running on different clocks.
-
-- **Fast loop (one episode).** Each bee steers by `Σ w[mode][cue] · unit-vector(cue) + salt`. The cues are things like the hive, the target, the pheromone gradient, neighbours and link strain. Salt is the prototype's coupled Van der Pol oscillator. Positive feedback (pheromone, beacons, threat reports) and negative feedback (evaporation, depletion, link strain, battery) all live here. See [`core.js`](site/js/core.js).
-- **Slow loop (generations).** The hive is a separable CMA-ES ([`hive.js`](site/js/hive.js)). Nectar is fitness. The "gene selector" is the per-gene mutation scale (the trait picker) times Gaussian noise (the modulator). The "mutagen" is a step-size kick triggered by the hive store, and three trigger rules are compared: kick when full (the prototype's rule), kick when starving, and never.
-
-The site's front page maps every whiteboard element to the mechanism it became and to the established method it matches.
-
-## Run it
+## Reproduce
 
 ```bash
-npm run serve          # http://localhost:8000
-npm run verify         # 3 seeds × 3 mutagen rules × 5 apps, then RESULTS.md (≈1 h on 4 cores)
-node scripts/train.mjs relay satiation 1   # one evolution run
-node scripts/tune.mjs relay                # grid-tune a hand-designed baseline
+npm run serve                              # http://localhost:8000 (demos only; the page assets are assembled by CI)
+node experiments/quick.mjs relay 10        # one short evolution (~1–2 min)
+experiments/verify.sh 4                    # all 45 runs + report (≈1 h on 4 cores)
+node experiments/export_figdata.mjs && python3 experiments/plot.py
+node experiments/pick_worlds.mjs && node experiments/render_panels.mjs && node experiments/make_video.mjs
+cd paper && pdflatex hive && bibtex hive && pdflatex hive && pdflatex hive
+python3 paper/tools/check_refs.py --online
 ```
 
-No dependencies: plain ES modules that run both in the browser and in Node ≥ 18.
+No runtime dependencies: plain ES modules that run in the browser and in Node ≥ 18. Figures need Python with matplotlib; the panels and video need Playwright and ffmpeg.
+
+## Credits
+
+- **Idea, whiteboards, two-bee prototype, direction and review:** Von Simmons
+- **Implementation, experiments, figures, video and writing:** Claude Opus 5.5 (Anthropic), working as an agent in Claude Code
+
+The format follows the [Slugbot](https://github.com/CorelliaLab/slugbot) open perspective.
+
+## Cite
+
+See [`CITATION.cff`](CITATION.cff).
+
+## License
+
+Code: MIT ([`LICENSE`](LICENSE)). Text, figures and media: CC BY 4.0 ([`LICENSE-DOCS.md`](LICENSE-DOCS.md)).

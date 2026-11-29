@@ -1,0 +1,32 @@
+{
+ "relay": {
+  "seed": 5000217,
+  "gap": 0.213,
+  "medianGap": 0.213,
+  "against": "tip-led (hand)"
+ },
+ "escort": {
+  "seed": 5000091,
+  "gap": 0.539,
+  "medianGap": 0.539,
+  "against": "hand-designed"
+ },
+ "rescue": {
+  "seed": 5000210,
+  "gap": 0.036,
+  "medianGap": 0.036,
+  "against": "hand-designed"
+ },
+ "caretaker": {
+  "seed": 5000329,
+  "gap": 0.058,
+  "medianGap": 0.058,
+  "against": "tip-led (hand)"
+ },
+ "forage": {
+  "seed": 5000091,
+  "gap": 0.02,
+  "medianGap": 0.02,
+  "against": "hand-designed"
+ }
+}

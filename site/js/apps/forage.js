@@ -86,7 +86,7 @@ function run(raw, seed) {
 }
 
 const base = { w1: 1, w2: 1.41, kappa: 0.18, eps: 0.4, salt: 0.6, deposit: 0, evap: 0.02, pert: 0 };
-const handValues = { ...{ ...base, s_flower: 2, s_mem: 1.5, s_sep: 0.4, s_fwd: 0.8, c_hive: 2, c_sep: 0.2 }, ...{ s_flower: 4, s_sep: 0.6, s_fwd: 0.8, salt: 0.3 } }; // knobs grid-tuned with scripts/tune.mjs
+const handValues = { ...{ ...base, s_flower: 2, s_mem: 1.5, s_sep: 0.4, s_fwd: 0.8, c_hive: 2, c_sep: 0.2 }, ...{ s_flower: 4, s_sep: 0.6, s_fwd: 0.8, salt: 0.3 } }; // knobs grid-tuned with experiments/tune.mjs
 const baselines = {
   // what a person would hand-write: correlated random walk, beeline to any
   // flower in sight, return to remembered patches, fly straight home when laden

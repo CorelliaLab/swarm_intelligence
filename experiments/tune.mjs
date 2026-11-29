@@ -1,6 +1,6 @@
 // Grid-search the hand-designed baseline's key knobs on tuning worlds (disjoint
 // from the test worlds), so evolution is compared against a tuned hand design.
-// node scripts/tune.mjs <app>
+// node experiments/tune.mjs <app>
 import { encode } from '../site/js/core.js';
 import { evaluate } from '../site/js/hive.js';
 const GRIDS = {

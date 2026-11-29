@@ -94,7 +94,7 @@ function run(raw, seed) {
 const base = { w1: 1, w2: 1.41, kappa: 0.18, eps: 0.4, salt: 0.3, spacing: 0.6, thrMean: 0.5, thrSpread: 1 };
 const relayHand = { c_tgt: 1, c_parent: 3, c_sep: 1, c_fwd: 0.3, d_home: 1.5, d_sep: 0.5 };
 const ferry = { fe_home: 1.5, fe_sep: 0.3, fc_tgt: 1.5, fc_los: 1, fc_sep: 0.3 };
-const handValues = { ...base, ...relayHand, ...ferry, c_parent: 2, spacing: 0.7, thrMean: 0.2, thrSpread: 0.5 }; // knobs grid-tuned with scripts/tune.mjs
+const handValues = { ...base, ...relayHand, ...ferry, c_parent: 2, spacing: 0.7, thrMean: 0.2, thrSpread: 0.5 }; // knobs grid-tuned with experiments/tune.mjs
 const relayTip = Object.fromEntries(Object.entries(tipValues).filter(([k]) => /^[cd]_|spacing/.test(k)));
 const tipHand = { ...base, ...relayTip, ...ferry, thrMean: 0.2, thrSpread: 0.5 };
 const baselines = {

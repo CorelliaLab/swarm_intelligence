@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bee · Hive · Flower — Two Bees</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#06060e;color:#e8e8f0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;padding:2rem;}
+h1{font-size:13px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:#888899;margin-bottom:1.5rem;}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:.85rem;}
+.canvases{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+canvas{width:100%;aspect-ratio:1;border-radius:8px;border:0.5px solid rgba(255,255,255,0.08);background:#06060e;display:block;cursor:crosshair;}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;}
+.ctrl{display:flex;flex-direction:column;gap:3px;}
+.ctrl label{font-size:12px;color:#888899;display:flex;justify-content:space-between;}
+.ctrl label span{font-weight:500;color:#e8e8f0;font-family:'Courier New',monospace;font-size:11px;}
+input[type=range]{width:100%;height:4px;-webkit-appearance:none;background:rgba(255,255,255,0.1);border-radius:2px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#e8e8f0;cursor:pointer;}
+.section{border:0.5px solid rgba(255,255,255,0.08);border-radius:12px;padding:.7rem 1rem;display:flex;flex-direction:column;gap:7px;}
+.sec-head{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#888899;display:flex;align-items:center;gap:8px;}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.hint{font-size:11px;color:#888899;}
+.labels{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.clabel{font-size:11px;color:#888899;text-align:center;}
+.meters{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;}
+.mw{display:flex;flex-direction:column;gap:3px;}
+.ml{font-size:11px;color:#888899;display:flex;justify-content:space-between;}
+.ml span{font-family:'Courier New',monospace;font-size:11px;color:#e8e8f0;}
+.mb{height:6px;border-radius:3px;background:rgba(255,255,255,0.06);overflow:hidden;}
+.mf{height:100%;border-radius:3px;}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.08);color:#888899;opacity:.3;}
+.tag.on{opacity:1;}
+#regime{font-size:12px;color:#888899;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bee · Hive · Flower — Two Bees</h1>
+
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <div class="tags">
+      <span class="tag" id="t-b1" style="color:#7dcfff;border-color:rgba(125,207,255,.4);">bee A</span>
+      <span class="tag" id="t-b2" style="color:#d0d0d0;border-color:rgba(200,200,200,.3);">bee B</span>
+      <span class="tag" id="t-perturb" style="color:#c090ff;border-color:rgba(192,144,255,.4);">hive full</span>
+    </div>
+    <div id="regime">initializing</div>
+  </div>
+
+  <div class="meters">
+    <div class="mw">
+      <div class="ml">A nectar <span id="an-val">0.00</span></div>
+      <div class="mb"><div class="mf" id="an-bar" style="width:0%;background:#7dcfff;"></div></div>
+    </div>
+    <div class="mw">
+      <div class="ml">B nectar <span id="bn-val">0.00</span></div>
+      <div class="mb"><div class="mf" id="bn-bar" style="width:0%;background:#b0b0b0;"></div></div>
+    </div>
+    <div class="mw">
+      <div class="ml">hive store <span id="hs-val">0.00</span></div>
+      <div class="mb"><div class="mf" id="hs-bar" style="width:0%;background:#ffd080;"></div></div>
+    </div>
+    <div class="mw">
+      <div class="ml">perturbation <span id="pb-val">0.00</span></div>
+      <div class="mb"><div class="mf" id="pb-bar" style="width:0%;background:#c090ff;"></div></div>
+    </div>
+  </div>
+
+  <div class="canvases">
+    <canvas id="c1"></canvas>
+    <canvas id="c2"></canvas>
+  </div>
+  <div class="labels">
+    <div class="clabel">left-drag flower · right-drag hive · <span style="color:#7dcfff">A</span> cyan · <span style="color:#aaa">B</span> mono</div>
+    <div class="clabel">state history</div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span class="dot" style="background:#7dcfff"></span>bee A oscillator</div>
+    <div class="row">
+      <div class="ctrl"><label>ω₁ <span id="a-w1v">1.00</span></label><input type="range" id="a-w1" min=".5" max="3" step=".01" value="1.0"></div>
+      <div class="ctrl"><label>ω₂ <span id="a-w2v">1.41</span></label><input type="range" id="a-w2" min=".5" max="3" step=".01" value="1.41"></div>
+      <div class="ctrl"><label>coupling κ <span id="a-kv">0.18</span></label><input type="range" id="a-k" min="0" max=".8" step=".005" value=".18"></div>
+      <div class="ctrl"><label>nonlinearity ε <span id="a-ev">0.40</span></label><input type="range" id="a-eps" min="0" max="1.5" step=".01" value=".4"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span class="dot" style="background:#b0b0b0"></span>bee B oscillator</div>
+    <div class="row">
+      <div class="ctrl"><label>ω₁ <span id="b-w1v">1.23</span></label><input type="range" id="b-w1" min=".5" max="3" step=".01" value="1.23"></div>
+      <div class="ctrl"><label>ω₂ <span id="b-w2v">1.67</span></label><input type="range" id="b-w2" min=".5" max="3" step=".01" value="1.67"></div>
+      <div class="ctrl"><label>coupling κ <span id="b-kv">0.18</span></label><input type="range" id="b-k" min="0" max=".8" step=".005" value=".18"></div>
+      <div class="ctrl"><label>nonlinearity ε <span id="b-ev">0.40</span></label><input type="range" id="b-eps" min="0" max="1.5" step=".01" value=".4"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span class="dot" style="background:#ffd080"></span>hive (shared)</div>
+    <div class="row">
+      <div class="ctrl"><label>attraction β_h <span id="bhv">0.22</span></label><input type="range" id="betah" min="0" max=".6" step=".005" value=".22"></div>
+      <div class="ctrl"><label>basin depth γ_h <span id="ghv">1.20</span></label><input type="range" id="gammah" min=".1" max="4" step=".05" value="1.2"></div>
+      <div class="ctrl"><label>transfer radius <span id="hrv">0.45</span></label><input type="range" id="hrad" min=".1" max="1.2" step=".02" value=".45"></div>
+      <div class="ctrl"><label>transfer rate <span id="htv">0.12</span></label><input type="range" id="htrans" min=".01" max=".5" step=".005" value=".12"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span class="dot" style="background:#a8e090"></span>flower (shared)</div>
+    <div class="row">
+      <div class="ctrl"><label>attraction β_f <span id="bfv">0.07</span></label><input type="range" id="betaf" min="0" max=".3" step=".002" value=".07"></div>
+      <div class="ctrl"><label>basin depth γ_f <span id="gfv">1.00</span></label><input type="range" id="gammaf" min=".1" max="4" step=".05" value="1.0"></div>
+      <div class="ctrl"><label>nectar radius <span id="frv">0.40</span></label><input type="range" id="frad" min=".1" max="1.2" step=".02" value=".4"></div>
+      <div class="ctrl"><label>nectar rate <span id="ftv">0.06</span></label><input type="range" id="ftrans" min=".005" max=".3" step=".005" value=".06"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span class="dot" style="background:#ff9060"></span>hive metabolism</div>
+    <div class="row">
+      <div class="ctrl"><label>decay rate <span id="hdv">0.012</span></label><input type="range" id="hdecay" min=".001" max=".1" step=".001" value=".012"></div>
+      <div class="ctrl"><label>hive threshold <span id="hthrv">0.60</span></label><input type="range" id="hthresh" min=".1" max="1.0" step=".01" value=".6"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span class="dot" style="background:#c090ff"></span>perturbation (independent per bee)</div>
+    <div class="row">
+      <div class="ctrl"><label>amplitude A <span id="pav">0.35</span></label><input type="range" id="pamp" min="0" max="1.0" step=".01" value=".35"></div>
+      <div class="ctrl"><label>freq ω_p <span id="pfv">2.70</span></label><input type="range" id="pfreq" min=".5" max="8" step=".1" value="2.7"></div>
+      <div class="ctrl"><label>decay steepness <span id="dsv">8.0</span></label><input type="range" id="dsteep" min="1" max="20" step=".5" value="8"></div>
+    </div>
+    <div class="hint">threshold crossing kicks both bees independently · each decays via its own nectar gathering</div>
+  </div>
+
+  <div class="row">
+    <div class="ctrl"><label>trail <span id="trv">3000</span></label><input type="range" id="trail" min="300" max="9000" step="100" value="3000"></div>
+    <div class="ctrl"><label>speed <span id="spv">1.0</span></label><input type="range" id="spd" min=".2" max="4" step=".1" value="1.0"></div>
+  </div>
+</div>
+
+<script>
+const c1=document.getElementById('c1'),c2=document.getElementById('c2');
+const ctx1=c1.getContext('2d'),ctx2=c2.getContext('2d');
+const SC=2.4,DT=0.008,HIST=300;
+
+let hive={x:-1.1,y:0.2};
+let flower={x:1.0,y:0.6};
+let dragTarget=null;
+
+function makeBee(x1,v1,x2,v2){
+  return{x1,v1,x2,v2,nectar:0,perturbOn:false,perturbAmp:0,nectarAccum:0};
+}
+let beeA=makeBee(1,0,.1,1);
+let beeB=makeBee(-0.5,0.3,0.8,-0.4);
+let hiveStore=0;
+let trailA=[],trailB=[],hist=[];
+let t=0;
+
+let params={
+  aw1:1,aw2:1.41,ak:.18,aeps:.4,
+  bw1:1.23,bw2:1.67,bk:.18,beps:.4,
+  betah:.22,gammah:1.2,hrad:.45,htrans:.12,
+  betaf:.07,gammaf:1.0,frad:.4,ftrans:.06,
+  hdecay:.012,hthresh:.6,
+  pamp:.35,pfreq:2.7,dsteep:8,
+  trail:3000,spd:1
+};
+
+function resize(){
+  [c1,c2].forEach(c=>{const r=c.getBoundingClientRect();c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio;});
+}
+resize();window.addEventListener('resize',resize);
+
+function canvasWorld(e,c){
+  const r=c.getBoundingClientRect();
+  return[((e.clientX-r.left)/r.width-.5)*2*SC,-(((e.clientY-r.top)/r.height-.5)*2*SC)];
+}
+function hit(wx,wy,tgt,rad){const dx=wx-tgt.x,dy=wy-tgt.y;return Math.sqrt(dx*dx+dy*dy)<Math.max(rad,.3);}
+
+c1.addEventListener('mousedown',e=>{
+  e.preventDefault();
+  const[wx,wy]=canvasWorld(e,c1);
+  if(e.button===2){if(hit(wx,wy,hive,params.hrad))dragTarget='hive';}
+  else{if(hit(wx,wy,flower,params.frad))dragTarget='flower';}
+});
+c1.addEventListener('mousemove',e=>{
+  if(!dragTarget)return;
+  const[wx,wy]=canvasWorld(e,c1);
+  if(dragTarget==='flower'){flower.x=wx;flower.y=wy;}else{hive.x=wx;hive.y=wy;}
+});
+c1.addEventListener('mouseup',()=>dragTarget=null);
+c1.addEventListener('mouseleave',()=>dragTarget=null);
+c1.addEventListener('contextmenu',e=>e.preventDefault());
+
+let touchTarget=null;
+c1.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  const[wx,wy]=canvasWorld(e.touches[0],c1);
+  touchTarget=hit(wx,wy,hive,params.hrad)?'hive':hit(wx,wy,flower,params.frad)?'flower':null;
+},{passive:false});
+c1.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(!touchTarget)return;
+  const[wx,wy]=canvasWorld(e.touches[0],c1);
+  if(touchTarget==='flower'){flower.x=wx;flower.y=wy;}else{hive.x=wx;hive.y=wy;}
+},{passive:false});
+c1.addEventListener('touchend',()=>touchTarget=null);
+
+const sliders={
+  'a-w1':['a-w1v',v=>params.aw1=+v],'a-w2':['a-w2v',v=>params.aw2=+v],
+  'a-k':['a-kv',v=>params.ak=+v],'a-eps':['a-ev',v=>params.aeps=+v],
+  'b-w1':['b-w1v',v=>params.bw1=+v],'b-w2':['b-w2v',v=>params.bw2=+v],
+  'b-k':['b-kv',v=>params.bk=+v],'b-eps':['b-ev',v=>params.beps=+v],
+  betah:['bhv',v=>params.betah=+v],gammah:['ghv',v=>params.gammah=+v],
+  hrad:['hrv',v=>params.hrad=+v],htrans:['htv',v=>params.htrans=+v],
+  betaf:['bfv',v=>params.betaf=+v],gammaf:['gfv',v=>params.gammaf=+v],
+  frad:['frv',v=>params.frad=+v],ftrans:['ftv',v=>params.ftrans=+v],
+  hdecay:['hdv',v=>params.hdecay=+v],hthresh:['hthrv',v=>params.hthresh=+v],
+  pamp:['pav',v=>params.pamp=+v],pfreq:['pfv',v=>params.pfreq=+v],
+  dsteep:['dsv',v=>params.dsteep=+v],
+  trail:['trv',v=>params.trail=+v],spd:['spv',v=>params.spd=+v],
+};
+Object.entries(sliders).forEach(([id,[outId,fn]])=>{
+  const el=document.getElementById(id),out=document.getElementById(outId);
+  el.addEventListener('input',()=>{fn(el.value);out.textContent=(+el.value).toFixed(id==='trail'?0:id==='hdecay'?3:2);});
+});
+
+function basinForce(px,py,tx,ty,beta,gamma){
+  const dx=tx-px,dy=ty-py,dist=Math.sqrt(dx*dx+dy*dy)+1e-6;
+  return[beta*Math.pow(dist,gamma)*(dx/dist),beta*Math.pow(dist,gamma)*(dy/dist)];
+}
+function sCurve(a,s){return 1/(1+Math.exp(s*(a-.5)));}
+
+function stepBee(bee,w1,w2,k,eps){
+  const{x1,v1,x2,v2}=bee;
+  const[hfx,hfy]=basinForce(x1,x2,hive.x,hive.y,params.betah,params.gammah);
+  const[ffx,ffy]=basinForce(x1,x2,flower.x,flower.y,params.betaf,params.gammaf);
+  const dxf=flower.x-x1,dyf=flower.y-x2,distF=Math.sqrt(dxf*dxf+dyf*dyf);
+  if(distF<params.frad){
+    bee.nectar=Math.min(1,bee.nectar+params.ftrans*DT*60);
+    if(bee.perturbOn){
+      bee.nectarAccum=Math.min(1,bee.nectarAccum+params.ftrans*DT*60);
+      bee.perturbAmp=sCurve(bee.nectarAccum,params.dsteep);
+      if(bee.perturbAmp<0.01){bee.perturbOn=false;bee.perturbAmp=0;bee.nectarAccum=0;}
+    }
+  }
+  const dxh=hive.x-x1,dyh=hive.y-x2,distH=Math.sqrt(dxh*dxh+dyh*dyh);
+  if(distH<params.hrad&&bee.nectar>0){
+    const tr=Math.min(bee.nectar,params.htrans*DT*60);
+    hiveStore=Math.min(1,hiveStore+tr);
+    bee.nectar=Math.max(0,bee.nectar-tr);
+  }
+  const pf=bee.perturbOn?params.pamp*bee.perturbAmp*Math.sin(params.pfreq*t):0;
+  const a1=-w1*w1*x1+eps*(1-x1*x1)*v1+k*(x2-x1)+hfx+ffx+pf;
+  const a2=-w2*w2*x2+eps*(1-x2*x2)*v2+k*(x1-x2)+hfy+ffy+pf;
+  bee.x1+=v1*DT;bee.v1+=a1*DT;
+  bee.x2+=v2*DT;bee.v2+=a2*DT;
+}
+
+function step(){
+  hiveStore=Math.max(0,hiveStore-params.hdecay*DT*60);
+  stepBee(beeA,params.aw1,params.aw2,params.ak,params.aeps);
+  stepBee(beeB,params.bw1,params.bw2,params.bk,params.beps);
+  if(hiveStore>=params.hthresh){
+    if(!beeA.perturbOn){beeA.perturbOn=true;beeA.perturbAmp=1;beeA.nectarAccum=0;}
+    if(!beeB.perturbOn){beeB.perturbOn=true;beeB.perturbAmp=1;beeB.nectarAccum=0;}
+  }
+  t+=DT;
+}
+
+function worldToCanvas(wx,wy,W,H){return[W/2+wx*(W/(2*SC)),H/2-wy*(H/(2*SC))]}
+
+function drawTrail(trail,colored){
+  const W=c1.width,H=c1.height,n=trail.length;
+  if(n<2)return;
+  for(let i=1;i<n;i++){
+    const a=i/n,fade=Math.pow(a,1.3);
+    const[x1,,x2,,pa]=trail[i];
+    let col;
+    if(colored){
+      const dxf=flower.x-x1,dyf=flower.y-x2,df=Math.sqrt(dxf*dxf+dyf*dyf);
+      const dxh=hive.x-x1,dyh=hive.y-x2,dh=Math.sqrt(dxh*dxh+dyh*dyh);
+      const nf=Math.max(0,1-df/(params.frad*2.5)),nh=Math.max(0,1-dh/(params.hrad*2.5));
+      let hue=185+70*a,sat=72,lit=38+38*fade;
+      if(pa>0.05){hue=270+30*a;sat=70;lit=40+35*fade;}
+      else if(nf>nh){hue=100+40*nf;sat=70+15*nf;lit=40+32*fade;}
+      else if(nh>.1){hue=42-10*nh;sat=80;lit=42+28*fade;}
+      col=`hsla(${hue},${sat}%,${lit}%,${fade*.88})`;
+    } else {
+      const lit=Math.round(28+32*fade);
+      col=pa>0.05?`hsla(270,40%,${lit+10}%,${fade*.75})`:`hsla(0,0%,${lit}%,${fade*.7})`;
+    }
+    const[px0,py0]=worldToCanvas(trail[i-1][0],trail[i-1][2],W,H);
+    const[px1,py1]=worldToCanvas(x1,x2,W,H);
+    ctx1.beginPath();ctx1.moveTo(px0,py0);ctx1.lineTo(px1,py1);
+    ctx1.strokeStyle=col;ctx1.lineWidth=1.2;ctx1.stroke();
+  }
+  const last=trail[n-1];
+  const[lx,ly]=worldToCanvas(last[0],last[2],W,H);
+  ctx1.beginPath();ctx1.arc(lx,ly,3,0,Math.PI*2);
+  ctx1.fillStyle=colored?'#7dcfff':'#cccccc';ctx1.fill();
+}
+
+function drawAttractor(wx,wy,rad,col,label){
+  const W=c1.width,H=c1.height;
+  const[fx,fy]=worldToCanvas(wx,wy,W,H);
+  const rPx=rad*(W/(2*SC));
+  for(let r=3;r>=1;r--){
+    ctx1.beginPath();ctx1.arc(fx,fy,rPx*(r/3)*2,0,Math.PI*2);
+    ctx1.strokeStyle=col.replace(/[\d.]+\)$/,`${0.03*r})`);
+    ctx1.lineWidth=1;ctx1.stroke();
+  }
+  ctx1.beginPath();ctx1.arc(fx,fy,rPx,0,Math.PI*2);
+  ctx1.strokeStyle=col;ctx1.lineWidth=1.5;ctx1.setLineDash([3,4]);ctx1.stroke();ctx1.setLineDash([]);
+  ctx1.beginPath();ctx1.moveTo(fx-6,fy);ctx1.lineTo(fx+6,fy);ctx1.moveTo(fx,fy-6);ctx1.lineTo(fx,fy+6);
+  ctx1.strokeStyle=col;ctx1.lineWidth=1.5;ctx1.stroke();
+  ctx1.beginPath();ctx1.arc(fx,fy,3,0,Math.PI*2);ctx1.fillStyle=col;ctx1.fill();
+  ctx1.fillStyle=col;ctx1.font=`${10*devicePixelRatio}px monospace`;
+  ctx1.fillText(label,fx+rPx+5,fy+4);
+}
+
+function draw(){
+  const W1=c1.width,H1=c1.height;
+  ctx1.clearRect(0,0,W1,H1);
+  drawTrail(trailB,false);
+  drawTrail(trailA,true);
+
+  const full=hiveStore>=params.hthresh;
+  drawAttractor(hive.x,hive.y,params.hrad,full?'rgba(255,170,48,.95)':'rgba(255,208,128,.80)','hive');
+  const[hx,hy]=worldToCanvas(hive.x,hive.y,W1,H1);
+  const hrPx=params.hrad*(W1/(2*SC));
+  if(hiveStore>0){
+    ctx1.beginPath();ctx1.arc(hx,hy,hrPx*hiveStore,0,Math.PI*2);
+    ctx1.fillStyle='rgba(255,200,80,.07)';ctx1.fill();
+  }
+  const dh=hrPx*.18;
+  ctx1.beginPath();ctx1.moveTo(hx,hy+hrPx+3);ctx1.lineTo(hx,hy+hrPx+3+dh);
+  ctx1.strokeStyle='rgba(255,140,60,.5)';ctx1.lineWidth=1.5;ctx1.stroke();
+  ctx1.beginPath();ctx1.moveTo(hx-3,hy+hrPx+3+dh-4);ctx1.lineTo(hx,hy+hrPx+3+dh);ctx1.lineTo(hx+3,hy+hrPx+3+dh-4);
+  ctx1.strokeStyle='rgba(255,140,60,.5)';ctx1.lineWidth=1;ctx1.stroke();
+
+  drawAttractor(flower.x,flower.y,params.frad,'rgba(168,224,144,.80)','flower');
+
+  [{bee:beeA,col:'rgba(125,207,255,'},{bee:beeB,col:'rgba(180,180,180,'}].forEach(({bee,col},bi)=>{
+    if(bee.perturbOn&&bee.perturbAmp>0.05){
+      const tr=bi===0?trailA:trailB;
+      if(tr.length>0){
+        const last=tr[tr.length-1];
+        const[bx,by]=worldToCanvas(last[0],last[2],W1,H1);
+        const pr=bee.perturbAmp*params.pamp*26*devicePixelRatio;
+        ctx1.beginPath();ctx1.arc(bx,by,pr,0,Math.PI*2);
+        ctx1.strokeStyle=`${col}${bee.perturbAmp*.45})`;ctx1.lineWidth=1;ctx1.stroke();
+      }
+    }
+  });
+}
+
+function drawHistory(){
+  const W=c2.width,H=c2.height;
+  ctx2.clearRect(0,0,W,H);
+  ctx2.strokeStyle='rgba(255,255,255,0.04)';ctx2.lineWidth=1;
+  for(let i=1;i<4;i++){ctx2.beginPath();ctx2.moveTo(0,H*i/4);ctx2.lineTo(W,H*i/4);ctx2.stroke();}
+  const ty=H*(1-params.hthresh);
+  ctx2.beginPath();ctx2.moveTo(0,ty);ctx2.lineTo(W,ty);
+  ctx2.strokeStyle='rgba(255,200,80,0.4)';ctx2.lineWidth=1;ctx2.setLineDash([3,5]);ctx2.stroke();ctx2.setLineDash([]);
+  ctx2.fillStyle='rgba(255,200,80,0.5)';ctx2.font=`${9*devicePixelRatio}px monospace`;
+  ctx2.fillText('hive threshold',4,ty-3);
+  const n=hist.length;
+  if(n<2)return;
+  [{idx:0,col:'rgba(125,207,255,0.8)'},{idx:1,col:'rgba(170,170,170,0.7)'},
+   {idx:2,col:'rgba(255,208,128,0.85)'},{idx:3,col:'rgba(192,144,255,0.75)'}].forEach(({idx,col})=>{
+    ctx2.beginPath();
+    for(let i=0;i<n;i++){const x=W*i/(HIST-1),y=H*(1-hist[i][idx]);i===0?ctx2.moveTo(x,y):ctx2.lineTo(x,y);}
+    ctx2.strokeStyle=col;ctx2.lineWidth=1.3;ctx2.stroke();
+  });
+  const last=hist[n-1];
+  [['A nectar','#7dcfff',0],['B nectar','#aaaaaa',1],['hive','#ffd080',2],['perturb','#c090ff',3]].forEach(([lbl,col,idx],i)=>{
+    const cx=W*(n-1)/(HIST-1),cy=H*(1-last[idx]);
+    ctx2.beginPath();ctx2.arc(cx,cy,2.5,0,Math.PI*2);ctx2.fillStyle=col;ctx2.fill();
+    ctx2.fillStyle=col;ctx2.font=`${9*devicePixelRatio}px monospace`;
+    ctx2.fillText(lbl,4,H-5-i*12*devicePixelRatio);
+  });
+}
+
+let frameCount=0;
+function updateUI(){
+  document.getElementById('an-val').textContent=beeA.nectar.toFixed(2);
+  document.getElementById('an-bar').style.width=(beeA.nectar*100).toFixed(1)+'%';
+  document.getElementById('bn-val').textContent=beeB.nectar.toFixed(2);
+  document.getElementById('bn-bar').style.width=(beeB.nectar*100).toFixed(1)+'%';
+  document.getElementById('hs-val').textContent=hiveStore.toFixed(2);
+  document.getElementById('hs-bar').style.width=(hiveStore*100).toFixed(1)+'%';
+  document.getElementById('hs-bar').style.background=hiveStore>=params.hthresh?'#ffaa30':'#ffd080';
+  const pa=Math.max(beeA.perturbAmp,beeB.perturbAmp);
+  document.getElementById('pb-val').textContent=(pa*params.pamp).toFixed(2);
+  document.getElementById('pb-bar').style.width=(pa*100).toFixed(1)+'%';
+  const tb1=document.getElementById('t-b1'),tb2=document.getElementById('t-b2');
+  const tp=document.getElementById('t-perturb'),reg=document.getElementById('regime');
+  [tb1,tb2,tp].forEach(t=>t.classList.remove('on'));
+  const dfA=Math.sqrt((flower.x-beeA.x1)**2+(flower.y-beeA.x2)**2);
+  const dfB=Math.sqrt((flower.x-beeB.x1)**2+(flower.y-beeB.x2)**2);
+  if(beeA.perturbOn||beeB.perturbOn)tp.classList.add('on');
+  if(dfA<params.frad||Math.sqrt((hive.x-beeA.x1)**2+(hive.y-beeA.x2)**2)<params.hrad)tb1.classList.add('on');
+  if(dfB<params.frad||Math.sqrt((hive.x-beeB.x1)**2+(hive.y-beeB.x2)**2)<params.hrad)tb2.classList.add('on');
+  const parts=[];
+  if(beeA.perturbOn)parts.push('A orbit breaking');
+  if(beeB.perturbOn)parts.push('B orbit breaking');
+  reg.textContent=parts.length?parts.join(' · '):'foraging';
+}
+
+function loop(){
+  const steps=Math.max(1,Math.round(params.spd*3));
+  for(let i=0;i<steps;i++){
+    step();
+    trailA.push([beeA.x1,beeA.v1,beeA.x2,beeA.v2,beeA.perturbAmp]);
+    trailB.push([beeB.x1,beeB.v1,beeB.x2,beeB.v2,beeB.perturbAmp]);
+    if(trailA.length>params.trail)trailA.shift();
+    if(trailB.length>params.trail)trailB.shift();
+    hist.push([beeA.nectar,beeB.nectar,hiveStore,Math.max(beeA.perturbAmp,beeB.perturbAmp)]);
+    if(hist.length>HIST)hist.shift();
+  }
+  frameCount++;
+  if(frameCount%15===0)updateUI();
+  draw();drawHistory();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

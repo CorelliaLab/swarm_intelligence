@@ -110,7 +110,7 @@ function run(raw, seed) {
 
 const base = { w1: 1, w2: 1.41, kappa: 0.18, eps: 0.4, salt: 0.2, rho: 8, phi: 0.5, vipSpeed: 0.3, avoid: 0 };
 const ringQ = { q_ring: 2, q_orbit: 0.3, q_sep: 1, q_vipdir: 0.5 };
-const handValues = { ...{ ...base, ...ringQ, avoid: 1, a_threat: 2, a_ring: 0.5, a_sep: 0.5 }, ...{ rho: 4, a_threat: 2, a_ring: 1.5, avoid: 2 } }; // knobs grid-tuned with scripts/tune.mjs
+const handValues = { ...{ ...base, ...ringQ, avoid: 1, a_threat: 2, a_ring: 0.5, a_sep: 0.5 }, ...{ rho: 4, a_threat: 2, a_ring: 1.5, avoid: 2 } }; // knobs grid-tuned with experiments/tune.mjs
 const baselines = {
   // a person's design: hold a ring, chase the nearest threat in range,
   // and have the principal swerve from reported threats

@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If this project sparks something for you, please cite it."
+title: "Hive: A Nest That Evolves Its Swarm Into New Jobs"
+type: software
+license: MIT
+repository-code: "https://github.com/CorelliaLab/swarm_intelligence"
+url: "https://corellialab.github.io/swarm_intelligence/"
+date-released: 2026-11-29
+authors:
+  - family-names: "Simmons"
+    given-names: "Von"
+    affiliation: "Independent researcher"
+  - name: "Claude Opus 5.5 (Anthropic), AI collaborator: implementation, medium reasoning effort"

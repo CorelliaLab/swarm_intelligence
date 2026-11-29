@@ -98,7 +98,7 @@ function run(raw, seed) {
 }
 
 const base = { w1: 1, w2: 1.41, kappa: 0.18, eps: 0.4, salt: 0.6, patience: 300, margin: 1.5 };
-const handValues = { ...{ ...base, s_victim: 2, s_beacon: 1.5, s_sep: 0.4, s_fwd: 0.8 }, ...{ s_beacon: 1.5, s_sep: 0.6, s_fwd: 1.6, patience: 100 } }; // knobs grid-tuned with scripts/tune.mjs
+const handValues = { ...{ ...base, s_victim: 2, s_beacon: 1.5, s_sep: 0.4, s_fwd: 0.8 }, ...{ s_beacon: 1.5, s_sep: 0.6, s_fwd: 1.6, patience: 100 } }; // knobs grid-tuned with experiments/tune.mjs
 const baselines = {
   // correlated random walk, go to any victim in sight, answer every beacon
   'hand-designed': encode(spec, handValues),

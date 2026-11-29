@@ -1,0 +1,244 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\renewcommand{\ttdefault}{pcr}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor={rgb:red,0.18;green,0.56;blue,0.53}]{hyperref}
+
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.3em}
+\setlength{\parskip}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[L]{\footnotesize Perspective, November 29, 2026. Project page: \url{https://corellialab.github.io/swarm_intelligence/}\\ Code: \url{https://github.com/CorelliaLab/swarm_intelligence}}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO(author): #1]}}
+
+\title{\vspace{-0.4in}\textbf{Hive: A Nest That Evolves Its Swarm Into New Jobs}}
+\author{%
+  Von Simmons\thanks{Independent researcher. Contact: open an issue at \url{https://github.com/CorelliaLab/swarm_intelligence/issues}.}
+  \qquad
+  Claude Opus 5.5\thanks{Anthropic. AI collaborator: implementation, medium reasoning effort (simulations, evolution engine, verification runs, figures, video, drafting, site).}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{first}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_teaser.png}
+  \caption{Four evolved colonies mid-task, each in a representative test world it never trained on. \emph{Ansible relay:} drones (blue) string a radio chain (green) from the hive at a mine entrance (gold) to an operator deep in the tunnels. \emph{Protect the president:} guards (purple when alert) intercept threats (red) around a moving hive walking to its destination. \emph{Search \& rescue:} a bee holding a victim beacons for two more carriers. \emph{Caretaker:} the same colony keeps a relay to a miner and ferries supplies (gold) to them.}
+  \label{fig:teaser}
+\end{figure}
+
+\begin{abstract}
+\noindent
+A beehive is a good model for a robot swarm with a home base: workers fly out, find things, and bring back what they found, and the colony as a whole changes what it does. We ask whether that loop can be made literal. The \emph{hive} scores what its \emph{bees} bring back from a \emph{focus} (a flower, a victim, a remote operator, a destination) and evolves the bees' steering rules between sorties, with a ``mutagen'' that kicks it out of a rut when it is full. We give the missing scaffolding for an idea first sketched on whiteboards: bees are fixed, cue-weighted controllers with a chaotic oscillator, and the hive is a separable CMA-ES evolution strategy whose per-gene mutation scale plays the role of a ``trait picker''. We build five applications from the original list (a self-organizing radio relay into a mine, search and rescue, protecting a moving VIP, foraging, and a caretaker that does relay and supply at once). In each, the evolved colony beat a grid-tuned hand design on 50 unseen worlds. The relay result is the most striking: evolution found a readable rule (only the chain's tip advances) that lifted uptime from 0.31 for a textbook virtual-spring chain to 0.88. Two of the original mechanisms barely mattered: evolution never asked for more chaos, and the mutagen rarely helped. This is a perspective, not a result: we release the simulations, the verification runs, and a brief for AI coding agents so anyone can pick the project up.
+\end{abstract}
+
+\noindent\textbf{Keywords:} swarm robotics, evolutionary robotics, evolution strategies, self-organization, communication relays
+
+\section{Introduction}
+
+A honeybee colony decides where to forage without any bee knowing the whole picture. Foragers that find good nectar dance longer and recruit more nestmates, poor sources lose their dancers, and the colony's effort shifts toward the best patches~\cite{seeley1991collective}. Positive feedback (recruitment) and negative feedback (abandonment, depletion) do the deciding. Our question is what happens if the nest itself also \emph{learns}: if, between sorties, the hive rewrites the rules its workers fly by, based on what they brought home.
+
+The idea began as whiteboard sketches of ``hive behavior'' (the originals are on the project page): a hive store that is nourished by foraging and decays, chaotic ``salt'' elements that perturb the bees, a mutagen that updates genes, and a gene selector built from a ``trait picker'' and a ``modulator''. Two questions on the board were left open: \emph{who checks?} and \emph{who does this?} A two-bee browser prototype followed, with coupled Van der Pol oscillators~\cite{vanderpol1926relaxation} as bees, a hive and a flower as basins of attraction, and a hive store that, once full, kicks each bee into a new orbit. A list of applications followed: search and rescue, search and destroy, search and build, a self-organizing ``ansible'' relay chain (named after the faster-than-light communicator of science fiction; the use case was teams of drones carrying a radio link into mines without cables), terraforming, mapping, factories, a caretaker, and protecting a president. The idea then sat on the shelf \todo{for how long, and why}. What changed is the cost of trying it: the simulations, the 45 verification runs and this write-up were produced in a single day of conversation between a human and an AI collaborator.
+
+We offer, as artifacts rather than claims:
+\begin{itemize}
+  \item \textbf{The missing scaffolding.} A concrete reading of every element on the whiteboards as an established mechanism, with the two open questions answered: the hive checks, and the hive does it (Sec.~\ref{sec:core}).
+  \item \textbf{One engine, five applications.} The same bee model and the same hive evolution engine, applied to five tasks from the original list (Sec.~\ref{sec:apps}).
+  \item \textbf{An honest comparison.} Each evolved colony against a hand design whose key settings were grid-searched, on 50 worlds that neither saw, with three independent runs for each of three mutagen rules (Sec.~\ref{sec:results}).
+  \item \textbf{A starting point to build.} A drone relay kit sketch and a repository laid out for AI agents (Sec.~\ref{sec:build}).
+\end{itemize}
+
+\section{Related work to spark ideas}
+
+Here are some related works that might spark your imagination. This is not a survey.
+
+\textbf{Feedback in real colonies.} Seeley, Camazine and Sneyd showed how a honeybee colony shifts its foragers among nectar sources through recruitment and abandonment alone~\cite{seeley1991collective}. Bonabeau, Theraulaz and Deneubourg's response-threshold model explains how workers split into jobs without being assigned: each worker takes up a task when its stimulus passes a personal threshold~\cite{bonabeau1996threshold}. Our caretaker uses that rule directly. Ant System turned pheromone trails into an optimizer~\cite{dorigo1996ant}.
+
+\textbf{Evolving swarms.} Evolutionary swarm robotics evolves one controller that every robot in a team runs~\cite{trianni2008book}; Brambilla et al.\ review swarm engineering more broadly~\cite{brambilla2013swarm}. Duarte et al.\ evolved collective behaviors in simulation and then ran them on a real swarm of aquatic surface robots~\cite{duarte2016aquatic}, the closest real-world cousin to what we propose. Embodied evolution distributes the evolutionary algorithm across the robots themselves, so the population evolves while it works~\cite{watson2002embodied}; that is where a hive that learns \emph{during} a deployment would sit.
+
+\textbf{The evolution strategy inside the hive.} CMA-ES adapts a full mutation distribution from the steps that worked~\cite{hansen2001cma}; its separable variant keeps only one scale per gene~\cite{ros2008sep}, which is exactly the whiteboard's ``trait picker''. Evolution strategies have a long history of self-adapting their own mutation~\cite{beyer2002es}, they follow a natural gradient~\cite{wierstra2014nes}, and they scale to large policies~\cite{salimans2017es}. Restarting CMA-ES with a bigger population is a standard way out of a rut~\cite{auger2005ipop}, the role the mutagen was meant to play.
+
+\textbf{Exploration and diversity.} Lévy-like flights can be optimal random searches~\cite{viswanathan1999levy}, which is one argument for chaotic salt. Novelty search abandons the objective entirely~\cite{lehman2011novelty}, and MAP-Elites keeps an archive of different good behaviors~\cite{mouret2015mapelites}; both are natural homes for the ``generation change encourages experimentation'' note on the board.
+
+\textbf{Relays and formations.} Connectivity-preserving control keeps a mobile network connected with provable guarantees~\cite{zavlanos2008connectivity}, and physicomimetics treats robots as particles joined by virtual springs~\cite{spears2004physicomimetics}, which is our hand-designed relay baseline. TERMES builds structures with simple robots following local rules~\cite{werfel2014termes}, a pointer for the ``search and build'' entry we did not attempt.
+
+\section{The core mechanism}
+\label{sec:core}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_diagram.png}
+  \caption{Two loops on two clocks. Inside an episode, bees act on fixed rules, and all the positive and negative feedback lives there. Between episodes, the hive scores colonies by what reached it and moves its gene pool toward the best.}
+  \label{fig:loops}
+\end{figure}
+
+The whiteboards were hard to read because they mix two clocks (Fig.~\ref{fig:loops}).
+
+\textbf{The fast loop: a bee.} A bee is a point mass with drag and a speed cap. At every step it senses a handful of cues $k$, each a unit vector or zero: toward the hive, toward a sensed target, up the pheromone gradient, away from crowding neighbors, along its own heading, and task-specific ones such as ``toward my parent in the radio chain, scaled by link strain''. It also has a discrete mode $m$ (searching or carrying, linked or unlinked, quiet or alert). Its steering is
+\begin{equation}
+  \mathbf{a} \;=\; \sum_{k} w_{m,k}\,\mathbf{f}_k \;+\; s\,(x_1, x_2)/2,
+  \label{eq:steer}
+\end{equation}
+where $(x_1, x_2)$ is the state of the prototype's coupled Van der Pol pair, $\ddot x_i = -\omega_i^2 x_i + \varepsilon(1-x_i^2)\dot x_i + \kappa(x_j - x_i)$, which is the whiteboard's chaotic ``salt'' with gain $s$. The weights $w_{m,k}$ are the whiteboard's attractor terms, now learned. In code this is \texttt{steer()} and \texttt{stepOsc()} in \texttt{site/js/core.js}. Within an episode nothing is learned; all behavior emerges from these fixed rules plus the task's feedback signals.
+
+\textbf{The slow loop: the hive.} The genome is the flat vector of all weights $w_{m,k}$, the oscillator parameters $(\omega_1,\omega_2,\kappa,\varepsilon,s)$ and a few task parameters (a pheromone deposit rate, a patience, a guard radius, the hive's own walking speed). Every bee in a colony carries the same genome. Each generation the hive samples 16 genomes $\mathbf{x}_k = \boldsymbol{\mu} + \sigma M\,\mathbf{d}\odot\mathbf{z}_k$ with mirrored Gaussian $\mathbf{z}_k$, flies each colony in 3 fresh random worlds, and scores it by what reached the hive (nectar, rescues, link uptime, safe arrival). It then moves the mean toward the best half, adapts the global step $\sigma$ by cumulative path length, and updates the per-gene scales
+\begin{equation}
+  d_i^2 \leftarrow (1-c_\mu)\,d_i^2 + c_\mu\, d_i^2 \sum_{j\le\mu} v_j\, z_{j,i}^2,
+  \label{eq:trait}
+\end{equation}
+so genes the elite moved a lot get mutated more. This is separable CMA-ES~\cite{ros2008sep} (\texttt{Hive.tell()} in \texttt{site/js/hive.js}). Read against the board: \emph{who checks?} The hive, by scoring what reaches it. \emph{Who does this?} The hive, by running this update. The gene selector is $\mathbf{d}$ (trait picker) times $\mathbf{z}$ (modulator), and the ``mutagen \ldots{} weight update, aka backprop'' note is right in spirit, since the mean update is a natural-gradient estimate~\cite{wierstra2014nes}.
+
+\textbf{The mutagen.} The hive keeps a store $S$, a decaying average of each generation's best score relative to its best-ever. In the prototype's rule (\emph{kick when full}), when $S$ passes 0.97 without a new best, the step size is multiplied by $M = 2.5$, which then decays as new improvements arrive. We also test \emph{kick when starving} ($S < 0.75$) and \emph{no kick}.
+
+\textbf{Feedback signals.} Positive feedback in the tasks is recruitment: pheromone laid by laden foragers, rescue beacons, threat reports that pull guards and steer the hive, and the chain tip pulled toward the operator. Negative feedback is the brake: evaporation, depletion, battery limits, patience, link strain and a guard-radius spring.
+
+\section{Five applications}
+\label{sec:apps}
+
+All five run on the same core and the same hive. Each has a hand design written the way a person would write it, whose 3--4 key settings were then grid-searched on separate tuning worlds.
+
+\textbf{Ansible relay.} A procedurally carved mine (a main shaft and side drifts). The hive is a base station at the entrance; the focus is an operator who walks to three deep work faces, pausing at each. Radio links need range (12\,m) \emph{and} line of sight through rock. Bees know what a mesh radio gives for free (hop count, parent, link strength) and a tunnel map. Score: the fraction of time the operator has a multi-hop path to the hive. Hand designs: a textbook virtual-spring chain~\cite{spears2004physicomimetics}, and a second one, written after seeing evolution's answer, in which only the chain's tip advances.
+
+\textbf{Search \& rescue.} Eight victims in a 150\,m field; each needs three bees to carry. A bee that finds one holds on and beacons; bees have batteries and fly home to recharge. Score: rescues, weighted toward early ones.
+
+\textbf{Protect the president.} The hive is a VIP walking 120\,m to a destination while threats faster than the VIP close in from every side, sometimes in packs of three. Guards stop a threat by touching it and are stunned briefly. The hive's walking speed and how hard it swerves from reported threats are genes, so the hive's movement co-evolves with the guards. Score: progress, plus an arrival bonus, minus 0.15 per breach.
+
+\textbf{Explore \& map (forage).} The prototype's world at colony scale: five hidden flower patches that deplete, pheromone trails that evaporate, and the hive store driving the prototype's perturbation. Score: time-averaged fraction of nectar delivered.
+
+\textbf{Caretaker} (``forage + ansible with an agent as focus'' on the board). A miner moves through the mine and burns supplies. The colony must keep a relay to the miner and ferry supplies from the hive. Bees switch between relaying and ferrying by response thresholds~\cite{bonabeau1996threshold}, whose spread across the colony is a gene. Score: half uptime, half average supply.
+
+\section{What emerged}
+\label{sec:results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_results.png}
+  \caption{Mean score on 50 test worlds (95\% CI) for the evolved champion and the grid-tuned hand designs. The untrained colony and two weak baselines (ring escort, naive pursuit) are in \texttt{RESULTS.md}.}
+  \label{fig:results}
+\end{figure}
+
+\textbf{Evolution beat the tuned hand design every time, by most where the answer is not obvious} (Fig.~\ref{fig:results}). On the relay, uptime was 0.88 against 0.65 for the tip-led hand design and 0.31 for the virtual-spring chain, and the champion won on all 50 test worlds. On protect-the-president the score was 0.77 against 0.13. On the caretaker it was 0.76 against 0.71 (98\% of worlds). Where a sensible hand design is already near the task's limit the gain was small: rescue 0.91 against 0.86, forage 0.745 against 0.725, though the champion still won 88\% and 90\% of worlds. Every one of the 9 runs beat the best hand design in four of the five tasks, and 8 of 9 in forage. Each champion was chosen on separate validation worlds, never on the test worlds. Figure~\ref{fig:curves} shows the learning curves; most of the gain arrives in the first 20 generations.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_curves.png}
+  \caption{Best-ever training score per generation, averaged over 3 runs per mutagen rule (band: min to max). Dashed: best hand design on the test worlds.}
+  \label{fig:curves}
+\end{figure}
+
+\textbf{Evolution invented a rule a person can read.} In the relay champion (Fig.~\ref{fig:genes}, left), only a linked bee that is the chain's tip follows the operator (weight 4.0 on \texttt{tipTgt}, 0.0 on \texttt{tgt}); every other linked bee brakes against its own momentum ($-2.4$ on \texttt{fwd}) and holds station; a bee that loses the link flies home at speed. That is ``only the tip advances''. Hand-coding it lifted the hand design from 0.31 to 0.65, but the evolved colony still won on every world, because it tuned spacing (it pushes links to 92\% of radio range before pulling back), braking and recovery together. Figure~\ref{fig:relay} shows the three side by side.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_relay_compare.png}
+  \caption{The same mine, the same moment, in a representative test world (\texttt{experiments/pick\_worlds.mjs}). The evolved chain (left) reaches the operator in 11 hops; both hand designs have bunched up and lost the link.}
+  \label{fig:relay}
+\end{figure}
+
+\textbf{The moving hive learned to stop flinching.} The hand-designed president swerves from every reported threat and needs about 630 steps to arrive, with 7.5 breaches on average. The co-evolved hive walks at nearly its top speed and barely swerves; its guards hold a tight 3.5\,m ring, run ahead of it (weight 3.2 on the VIP's heading when quiet) and switch to interception when a threat appears (Fig.~\ref{fig:genes}, right). It arrives in about 320 steps with 4.0 breaches. Less time exposed beat dodging.
+
+\textbf{Roles emerged in the caretaker.} Evolution spread the bees' response thresholds widely (1.4, against 0.5 in the tuned hand design), so a few bees ferry often while most rarely leave the relay. Uptime rose from 0.50 to 0.63 for a small loss of supply (0.90 against 0.92).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_genes.png}
+  \caption{Steering weights of two champions (Eq.~\ref{eq:steer}); blue pulls toward a cue, red pushes away. Left: only the chain tip chases the operator. Right: quiet guards lead the VIP; alert guards intercept.}
+  \label{fig:genes}
+\end{figure}
+
+\textbf{Two of the original mechanisms barely mattered} (Fig.~\ref{fig:mech}). \emph{Chaos:} the oscillator gain could go from 0 to 2. In relay, forage and caretaker all 9 runs turned it nearly off ($\le 0.15$); in rescue and president it drifted widely between runs, which means the score barely depends on it. Momentum, separation and recruitment signals already gave enough exploration. \emph{Mutagen:} ``kick when full'' was best only on rescue (0.893 against 0.877 with no kick, 3 runs each). Plain CMA-ES was as good or better on the other four, and ``kick when starving'' hurt the president task, where it fired about every seven generations. CMA-ES already adapts its own step size, so an extra kick is mostly redundant at this scale.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_mechanisms.png}
+  \caption{Left: each run's final test score, rescaled so 0 is the best hand design and 1 the chosen champion; bars are means per mutagen rule. Right: the oscillator gain each run's champion chose; ticks mark the hand designs.}
+  \label{fig:mech}
+\end{figure}
+
+\section{Lessons from building it}
+
+\begin{itemize}
+  \item \textbf{First tasks were too easy.} The first rescue and president worlds let the hand design score near the maximum, so evolution had nothing to find. We added batteries and three-bee victims, then faster threats in packs, before running anything we report.
+  \item \textbf{Untuned baselines flatter evolution.} Grid-searching the hand designs' key settings raised them substantially (president 0.12 to 0.42 on tuning worlds, relay 0.18 to 0.24), and shrank several gaps. We report only the tuned ones.
+  \item \textbf{Evolution's answer improved the hand design.} Once we saw the tip-led rule, writing it by hand doubled the hand design's uptime. That is a use of the method in its own right: evolve, read the genome, write the rule.
+  \item \textbf{Show representative worlds.} The video and figures use the test world whose evolved-minus-hand gap is closest to the median, not the best one.
+\end{itemize}
+
+\section{A buildable starting point}
+\label{sec:build}
+
+The relay is the application closest to hardware. \texttt{hardware/DESIGN.md} sketches a first kit around Bitcraze Crazyflie nano-quadcopters~\cite{bitcraze_crazyflie} with optical-flow and ranging decks, at roughly \$360 per drone at approximate list prices: the base station is a laptop with a radio dongle, the evolved relay policy runs on each drone as Eq.~\ref{eq:steer} with seven weights per mode, and link strength comes from the radio's own packet statistics. The key risks are that indoor radio range and line of sight are much messier than the simulation's 12\,m disk, that hop counts need a mesh protocol the drones do not ship with, and that flight time limits how deep a chain can go. A second step would evolve in simulation calibrated against measured link maps, then fly the champion.
+
+\section{Limitations and open questions}
+
+The simulations are toy models: 2-D worlds, idealized sensing (a perfect tunnel map, exact hop counts), linear policies, and a homogeneous colony in which every bee shares one genome. The hive learns offline between simulated sorties, not during a real deployment. Numbered open questions:
+\begin{enumerate}
+  \item \textbf{Online hive learning.} Can the hive evolve during one deployment, with each sortie as an evaluation, as in embodied evolution~\cite{watson2002embodied}?
+  \item \textbf{Where does chaos pay?} Find a task (deceptive, shifting, or with hidden targets) where evolution chooses a large oscillator gain.
+  \item \textbf{Where does the mutagen pay?} Test it in a world that changes mid-run, or as the trigger for a MAP-Elites archive~\cite{mouret2015mapelites}.
+  \item \textbf{Heterogeneous colonies.} Let castes carry different genomes, and compare with the response thresholds that evolved in the caretaker.
+  \item \textbf{Real radio.} Replace the range-plus-line-of-sight disk with measured link quality and re-evolve the relay.
+  \item \textbf{The rest of the list.} Chain of firemen, ferry, search and build, terraforming, factories.
+  \item \textbf{Reading genomes.} Can the evolve--read--hand-write loop that produced the tip-led rule be made systematic?
+\end{enumerate}
+
+\section{Conclusion}
+
+A hive that scores what its bees bring back, and evolves their rules between sorties, beat careful hand designs in all five applications we tried, and in the relay it found a rule we then understood and could write down. The chaotic salt and the mutagen, two of the original idea's most distinctive parts, were not needed at this scale; finding where they do matter is the most interesting next step. The repository includes a brief for AI agents so a reader can hand the project to an agent and keep going.
+
+\section*{Note on AI collaboration}
+
+The idea, its whiteboard architecture, the prototype, the list of applications, and the decisions about scope are the human author's. Claude Opus 5.5 (Anthropic), running at medium reasoning effort, mapped the whiteboard elements to established methods, wrote the simulations, the evolution engine and the verification and tuning scripts, ran the 45 evolution runs, made the figures, video and site, and drafted this text under the human author's direction, in a single day of conversation. References were chosen by the AI and are checked automatically for existence; \todo{confirm the human author has reviewed the final text}. We list the AI as a collaborator because that is an accurate description of how the work was done.
+
+\section*{Acknowledgments}
+\todo{optional: where the idea took shape, if you want it credited}
+
+\bibliographystyle{unsrtnat}
+\small
+\bibliography{refs}
+\normalsize
+
+\appendix
+\section{Default parameters}
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabularx}{\linewidth}{@{}l r X@{}}
+    \toprule
+    Parameter & Default & Meaning\\
+    \midrule
+    Population $\lambda$, parents $\mu$ & 16, 8 & Colonies per generation; best half recombined \\
+    Worlds per evaluation & 3 & Fresh each generation, shared within it \\
+    Generations & 60 & Per run; 3 runs per mutagen rule \\
+    Initial $\sigma$ & 0.6 & Global step on the raw genome \\
+    Mutagen threshold, kick & 0.97, $\times 2.5$ & Store level and step multiplier \\
+    Test, validation, tuning worlds & 50, 20, 10 & Disjoint seed ranges \\
+    Bees & 14--24 & 14 relay, 15 rescue, 10 guards, 24 foragers, 16 caretaker \\
+    Radio range & 12\,m & Plus line of sight (relay, caretaker) \\
+    Episode length & 1400--2600 steps & Per task \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Using the repository with an AI agent}
+
+The repository (\url{https://github.com/CorelliaLab/swarm_intelligence}) contains the demos (plain ES modules under \texttt{site/js}, shared by the browser and Node), the hive engine, the training, tuning and verification scripts behind every number, the figure and video scripts, and \texttt{AGENTS.md}. That file states the model, house conventions (one implementation for browser and Node; every number from a script; references must pass the checker) and the open questions above with suggested first tasks.
+
+\end{document}
