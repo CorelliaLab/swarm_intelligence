@@ -112,7 +112,7 @@ const S = await (await fetch('data/summary.json')).json().catch(() => ({}));
 const meta = [['relay', 'Ansible relay chain', 'uptime'], ['rescue', 'Search & rescue', 'score'], ['escort', 'Protect the president', 'score'], ['forage', 'Explore & map', 'score'], ['caretaker', 'Caretaker', 'score']];
 document.getElementById('cards').innerHTML = meta.map(([k, t, u], i) => {
   const s = S[k];
-  const line = s ? `${u} ${s.evolved.toFixed(2)} vs hand ${s.hand.toFixed(2)} · ${s.gain >= 0 ? '+' : ''}${(100 * s.gain).toFixed(0)}%` : 'running…';
+  const line = s ? `${u} ${s.evolved.toFixed(2)} vs hand ${s.hand.toFixed(2)} · wins ${Math.round(100 * s.winRate)}% of worlds` : 'running…';
   return `<a class="card" href="app.html?app=${k}"><span class="tag">#${i + 1}</span><h3>${t}</h3><span class="k">${line}</span></a>`;
 }).join('');
 try { document.getElementById('findtext').innerHTML = await (await fetch('data/findings.html')).text(); } catch {}

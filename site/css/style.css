@@ -43,7 +43,7 @@ tr.win td { color: var(--green); }
 .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--panel); text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 6px; }
 .card:hover { border-color: rgba(125,207,255,.45); }
 .card .k { font: 12px 'Courier New', monospace; color: var(--green); }
-.tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 20px; border: 1px solid var(--line); color: var(--muted); }
+.tag { align-self: flex-start; display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 20px; border: 1px solid var(--line); color: var(--muted); }
 code { font-family: 'Courier New', monospace; font-size: 13px; color: var(--gold); }
 .diagram svg { width: 100%; height: auto; }
 ol, ul { padding-left: 20px; } li { margin: 4px 0; max-width: 72ch; }
