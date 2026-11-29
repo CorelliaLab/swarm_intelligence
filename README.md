@@ -28,6 +28,7 @@ Every number comes from a script ([`RESULTS.md`](RESULTS.md)). These are toy 2-D
 | `media/` | Video, poster, section GIFs, and `inspiration/` (the original whiteboards and two-bee prototype) |
 | `AGENTS.md` | How to build on this, for agents and humans |
 | `HOW_TO_REVIEW.md` | Optional guide for reviewers |
+| `FROM_SKETCH_TO_SIMULATION.md` | How the whiteboards and prototype became the working system: what came from the sketches, what was filled in, what didn't pan out |
 
 ## Reproduce
 
